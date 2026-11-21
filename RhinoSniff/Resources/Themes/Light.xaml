@@ -88,7 +88,7 @@
     <SolidColorBrush x:Key="RowSurfaceSoft" Color="#1A000000" />
     <SolidColorBrush x:Key="RowSurfaceStrong" Color="#FFFFFFFF" />
 
-    <!-- Toolbar Sniff/ARP idle/active states (Phase 7.1.5 — replaces hex literals) -->
+    <!-- Toolbar Sniff/ARP idle/active states -->
     <SolidColorBrush x:Key="ToolbarBtnIdleBg" Color="#1A000000" />
     <SolidColorBrush x:Key="ToolbarBtnDangerBg" Color="#44B71C1C" />
 </ResourceDictionary>

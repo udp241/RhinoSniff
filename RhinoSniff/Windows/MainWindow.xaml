@@ -631,7 +631,7 @@
                     WindowChrome.IsHitTestVisibleInChrome="True"
                     MouseDown="Dimmer_MouseDown" />
 
-                <!-- ═══ Phase 8: Traffic Control wizard overlay ═══════════════════
+                <!-- ═══ Traffic Control wizard overlay ═══════════════════
                      Dim backdrop + centered modal host, both inside MainWindow so
                      the wizard naturally resizes with the parent and click-outside
                      dismisses it. -->
@@ -652,7 +652,7 @@
                                     Margin="40" />
                 </Grid>
 
-                <!-- ═══ Phase 9: Filter wizard overlay ═══════════════════════════
+                <!-- ═══ Filter wizard overlay ═══════════════════════════
                      Same pattern as TcModalRoot but for the Create Packet Filter wizard.
                      Separate element so the two never interfere. -->
                 <Grid x:Name="FilterModalRoot"
@@ -842,7 +842,7 @@
                                 </StackPanel>
                             </Button>
 
-                            <!-- Traffic Control (Phase 8) -->
+                            <!-- Traffic Control -->
                             <Button x:Name="NavTrafficControlButton" Height="36" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                     Padding="16,0" Cursor="Arrow" Background="{x:Null}" BorderBrush="{x:Null}"
                                     Foreground="{DynamicResource SidebarItemInactive}"
@@ -866,7 +866,7 @@
                                 </Grid>
                             </Button>
 
-                            <!-- Hotspot (Phase 5) -->
+                            <!-- Hotspot -->
                             <Button x:Name="NavHotspotButton" Height="36" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                     Padding="16,0" Cursor="Arrow" Background="{x:Null}" BorderBrush="{x:Null}"
                                     Foreground="{DynamicResource SidebarItemInactive}"
@@ -929,7 +929,7 @@
                                 </Button>
                             </StackPanel>
 
-                            <!-- IP Storage (Phase 5) -->
+                            <!-- IP Storage -->
                             <Button x:Name="NavIpStorageButton" Height="36" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                     Padding="16,0" Cursor="Arrow" Background="{x:Null}" BorderBrush="{x:Null}"
                                     Foreground="{DynamicResource SidebarItemInactive}"
@@ -942,7 +942,6 @@
                                 </StackPanel>
                             </Button>
 
-                            <!-- Hotkeys sidebar entry removed in Phase 6 — accessible via Settings → Hotkeys -->
 
                             <!-- FAQ -->
                             <Button x:Name="NavFaqButton" Height="36" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
@@ -1114,7 +1113,7 @@
                             </StackPanel>
                         </ToggleButton>
 
-                        <!-- Filtered Traffic sub-row toggles (wired in Phase 3) -->
+                        <!-- Filtered Traffic sub-row toggles -->
                         <StackPanel x:Name="FilteredSubToggles" Orientation="Horizontal" Margin="14,0,0,0" Visibility="Collapsed">
                             <TextBlock Text="Source:" FontSize="10"
                                        Foreground="{DynamicResource TextFaint}"
@@ -1803,13 +1802,13 @@
                     <ContentControl x:Name="PingHost" Visibility="Collapsed" />
                     <ContentControl x:Name="PacketTesterHost" Visibility="Collapsed" />
 
-                    <!-- Phase 8: Traffic Control host -->
+                    <!-- Traffic Control host -->
                     <ContentControl x:Name="TrafficControlHost" Visibility="Collapsed" />
 
-                    <!-- Phase 5 hosts -->
+                    <!-- IP Storage / Hotspot hosts -->
                     <ContentControl x:Name="IpStorageHost" Visibility="Collapsed" />
                     <ContentControl x:Name="HotspotHost" Visibility="Collapsed" />
-                    <!-- Phase 6: content-area Settings host (sub-sidebar inside) -->
+                    <!-- content-area Settings host (sub-sidebar inside) -->
                     <ContentControl x:Name="SettingsHost" Visibility="Collapsed" />
                 </Grid>
                 <Grid

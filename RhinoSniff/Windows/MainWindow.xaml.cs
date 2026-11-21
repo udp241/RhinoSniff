@@ -114,7 +114,6 @@ public partial class MainWindow : Window
     public static readonly RoutedUICommand RemoveAtCommand =
         new("Remove", "RemoveAtCommand", typeof(MainWindow));
 
-
     public static readonly RoutedUICommand TcpProbeCommand =
         new("Probe", "TcpProbeCommand", typeof(MainWindow));
 
@@ -211,22 +210,6 @@ public partial class MainWindow : Window
     private readonly object pcapLock = new();
 
 
-    private long _fwdSeen;
-    private long _fwdIpv4;
-    private long _fwdDstIsUs;
-    private long _fwdTargetToGw;
-    private long _fwdSentTargetToGw;
-    private long _fwdGwToTarget;
-    private long _fwdSentGwToTarget;
-    private long _fwdNoDstTargetMatch;
-    private long _fwdSrcNoMatch;
-    private long _fwdSendFail;
-    private long _fwdQueueDrop;
-    private long _ppUpFromTarget;
-    private long _ppDownToTarget;
-    private System.Threading.Timer _fwdDebugTimer;
-
-
     private readonly System.Collections.Concurrent.BlockingCollection<byte[]> _fwdQueue =
         new(new System.Collections.Concurrent.ConcurrentQueue<byte[]>(), 4096);
     private Thread _fwdWorkerThread;
@@ -269,7 +252,6 @@ public partial class MainWindow : Window
             Title = "RhinoSniff";
 
             Initialize();
-
 
             CommandBindings.Add(new CommandBinding(ExportTheme, ExportThemeEvent));
             CommandBindings.Add(new CommandBinding(ImportTheme, ImportThemeEvent));
@@ -1164,16 +1146,6 @@ public partial class MainWindow : Window
             "Failed to stop capturing. Please close RhinoSniff via Task Manager and restart.");
     }
 
-
-    private long _rawArrivalCount;
-    private long _rawTcpv4Arrival;
-    private long _rawUdpv4Arrival;
-    private long _rawTcpv6Arrival;
-    private long _rawUdpv6Arrival;
-    private long _rawOtherv6Arrival;
-    private long _rawOtherArrival;
-    private long _rawParseFailArrival;
-
     private static bool MacEquals(byte[] a, byte[] b)
     {
         if (a == null || b == null || a.Length != 6 || b.Length != 6) return false;
@@ -1183,36 +1155,12 @@ public partial class MainWindow : Window
 
     private void Device_OnPacketArrival(object sender, CaptureEventArgs e)
     {
-        Interlocked.Increment(ref _rawArrivalCount);
-
-
-        try
-        {
-            var rawPkt = PacketDotNet.Packet.ParsePacket(e.Packet.LinkLayerType, e.Packet.Data);
-            var rawIp = rawPkt?.Extract<IPPacket>();
-            if (rawIp == null)
-                Interlocked.Increment(ref _rawParseFailArrival);
-            else if (rawIp.Version == PacketDotNet.IPVersion.IPv6)
-            {
-                if (rawIp.Protocol == ProtocolType.Tcp) Interlocked.Increment(ref _rawTcpv6Arrival);
-                else if (rawIp.Protocol == ProtocolType.Udp) Interlocked.Increment(ref _rawUdpv6Arrival);
-                else Interlocked.Increment(ref _rawOtherv6Arrival);
-            }
-            else if (rawIp.Protocol == ProtocolType.Tcp)
-                Interlocked.Increment(ref _rawTcpv4Arrival);
-            else if (rawIp.Protocol == ProtocolType.Udp)
-                Interlocked.Increment(ref _rawUdpv4Arrival);
-            else
-                Interlocked.Increment(ref _rawOtherArrival);
-        }
-        catch { Interlocked.Increment(ref _rawParseFailArrival); }
 
 
         if (isPoisoning && !arpDevices.IsNullRouted)
         {
             try
             {
-                System.Threading.Interlocked.Increment(ref _fwdSeen);
                 var pkt = e.Packet.GetPacket();
                 var dev = (NpcapDevice) GetCurrentCaptureDevice();
                 var ethPkt = pkt?.Extract<EthernetPacket>();
@@ -1221,7 +1169,6 @@ public partial class MainWindow : Window
 
                     if (ethPkt.Type == EthernetType.IPv4)
                     {
-                        System.Threading.Interlocked.Increment(ref _fwdIpv4);
                         var srcMacBytes = ethPkt.SourceHardwareAddress?.GetAddressBytes();
                         var dstMacBytes = ethPkt.DestinationHardwareAddress?.GetAddressBytes();
                         var ourMacBytes = dev.MacAddress.GetAddressBytes();
@@ -1230,7 +1177,6 @@ public partial class MainWindow : Window
                         if (dstMacBytes != null && srcMacBytes != null &&
                             MacEquals(dstMacBytes, ourMacBytes) && !MacEquals(srcMacBytes, ourMacBytes))
                         {
-                            System.Threading.Interlocked.Increment(ref _fwdDstIsUs);
                             var targets = arpDevices.Targets;
                             var gatewayMac = arpDevices.SourcePhysicalAddress;
                             var gatewayIp = arpDevices.SourceLocalAddress;
@@ -1251,13 +1197,9 @@ public partial class MainWindow : Window
                                         t?.Ip != null && t.Ip.Equals(srcIp));
                                     if (srcTarget != null)
                                     {
-                                        System.Threading.Interlocked.Increment(ref _fwdTargetToGw);
                                         ethPkt.SourceHardwareAddress = dev.MacAddress;
                                         ethPkt.DestinationHardwareAddress = gatewayMac;
-                                        if (_fwdQueue.TryAdd(ethPkt.Bytes))
-                                            System.Threading.Interlocked.Increment(ref _fwdSentTargetToGw);
-                                        else
-                                            System.Threading.Interlocked.Increment(ref _fwdQueueDrop);
+                                        _fwdQueue.TryAdd(ethPkt.Bytes);
                                     }
                                     else
                                     {
@@ -1267,19 +1209,14 @@ public partial class MainWindow : Window
                                             t?.Ip != null && t.Ip.Equals(dstIp));
                                         if (dstTarget?.Mac != null)
                                         {
-                                            System.Threading.Interlocked.Increment(ref _fwdGwToTarget);
                                             ethPkt.SourceHardwareAddress = dev.MacAddress;
                                             ethPkt.DestinationHardwareAddress = dstTarget.Mac;
-                                            if (_fwdQueue.TryAdd(ethPkt.Bytes))
-                                                System.Threading.Interlocked.Increment(ref _fwdSentGwToTarget);
-                                            else
-                                                System.Threading.Interlocked.Increment(ref _fwdQueueDrop);
+                                            _fwdQueue.TryAdd(ethPkt.Bytes);
                                         }
                                         else
                                         {
 
 
-                                            System.Threading.Interlocked.Increment(ref _fwdSrcNoMatch);
                                         }
                                     }
                                 }
@@ -2123,7 +2060,7 @@ public partial class MainWindow : Window
                             var d = GetCurrentCaptureDevice() as NpcapDevice;
                             if (d != null && d.Opened) d.SendPacket(frame);
                         }
-                        catch { System.Threading.Interlocked.Increment(ref _fwdSendFail); }
+                        catch { }
                     }
                 }
                 catch { }
@@ -2136,36 +2073,6 @@ public partial class MainWindow : Window
             _fwdWorkerThread.Start();
         }
 
-
-        System.Threading.Interlocked.Exchange(ref _fwdSeen, 0);
-        System.Threading.Interlocked.Exchange(ref _fwdIpv4, 0);
-        System.Threading.Interlocked.Exchange(ref _fwdDstIsUs, 0);
-        System.Threading.Interlocked.Exchange(ref _fwdTargetToGw, 0);
-        System.Threading.Interlocked.Exchange(ref _fwdSentTargetToGw, 0);
-        System.Threading.Interlocked.Exchange(ref _fwdGwToTarget, 0);
-        System.Threading.Interlocked.Exchange(ref _fwdSentGwToTarget, 0);
-        System.Threading.Interlocked.Exchange(ref _fwdNoDstTargetMatch, 0);
-        System.Threading.Interlocked.Exchange(ref _fwdSrcNoMatch, 0);
-        System.Threading.Interlocked.Exchange(ref _fwdSendFail, 0);
-        System.Threading.Interlocked.Exchange(ref _ppUpFromTarget, 0);
-        System.Threading.Interlocked.Exchange(ref _ppDownToTarget, 0);
-        _fwdDebugTimer?.Dispose();
-        _fwdDebugTimer = new System.Threading.Timer(_ =>
-        {
-            try
-            {
-                var dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "RhinoSniff");
-                System.IO.Directory.CreateDirectory(dir);
-                var path = System.IO.Path.Combine(dir, "arp-debug.log");
-                var line = $"[{DateTime.Now:HH:mm:ss}] seen={_fwdSeen} ipv4={_fwdIpv4} dstIsUs={_fwdDstIsUs} " +
-                           $"t2g={_fwdTargetToGw}(sent={_fwdSentTargetToGw}) g2t={_fwdGwToTarget}(sent={_fwdSentGwToTarget}) " +
-                           $"noDstTargetMatch={_fwdNoDstTargetMatch} srcNoMatch={_fwdSrcNoMatch} sendFail={_fwdSendFail} qDrop={_fwdQueueDrop} qDepth={_fwdQueue.Count} " +
-                           $"PP_UpFromTgt={_ppUpFromTarget} PP_DownToTgt={_ppDownToTarget}\n";
-                System.IO.File.AppendAllText(path, line);
-            }
-            catch { }
-        }, null, 2000, 2000);
-
         return true;
     }
 
@@ -2176,8 +2083,6 @@ public partial class MainWindow : Window
         _fwdWorkerStop = true;
 
         while (_fwdQueue.TryTake(out _, 0)) { }
-        _fwdDebugTimer?.Dispose();
-        _fwdDebugTimer = null;
         if (arpThread != null && arpThread.IsAlive)
         {
 
@@ -2235,11 +2140,8 @@ public partial class MainWindow : Window
     {
         NetworkMonitor, PacketFilters, IspFilters, DeviceFilters,
         Arp, GeoIpLookup, NmapScanner, Ping, PacketTester,
-
         IpStorage, Hotspot,
-
         Settings,
-
         TrafficControl
     }
     private ContentView _currentContentView = ContentView.NetworkMonitor;
@@ -2288,7 +2190,6 @@ public partial class MainWindow : Window
             DeviceFiltersHost.Visibility = Visibility.Visible;
         }
         else DeviceFiltersHost.Visibility = Visibility.Collapsed;
-
 
         if (target == ContentView.Arp)
         {
@@ -2359,7 +2260,6 @@ public partial class MainWindow : Window
         }
         else PacketTesterHost.Visibility = Visibility.Collapsed;
 
-
         if (target == ContentView.IpStorage)
         {
             if (IpStorageHost.Content is not RhinoSniff.Views.IPStorage)
@@ -2414,7 +2314,6 @@ public partial class MainWindow : Window
         SetFg(NavIspFiltersButton, target == ContentView.IspFilters);
         SetFg(NavDeviceFiltersButton, target == ContentView.DeviceFilters);
 
-
         SetFg(ArpButton, target == ContentView.Arp);
         SetFg(ToolsButton, target is ContentView.GeoIpLookup
             or ContentView.NmapScanner or ContentView.Ping or ContentView.PacketTester);
@@ -2423,12 +2322,9 @@ public partial class MainWindow : Window
         SetFg(NavPingButton, target == ContentView.Ping);
         SetFg(NavPacketTesterButton, target == ContentView.PacketTester);
 
-
         SetFg(NavIpStorageButton, target == ContentView.IpStorage);
         SetFg(NavHotspotButton, target == ContentView.Hotspot);
-
         SetFg(SettingsButton, target == ContentView.Settings);
-
         SetFg(NavTrafficControlButton, target == ContentView.TrafficControl);
     }
 
@@ -2437,10 +2333,8 @@ public partial class MainWindow : Window
     private void NavIspFilters_Click(object sender, RoutedEventArgs e) => ShowIspFilters();
     private void NavDeviceFilters_Click(object sender, RoutedEventArgs e) => ShowDeviceFilters();
 
-
     private void NavIpStorage_Click(object sender, RoutedEventArgs e) => ShowIpStorage();
     private void NavHotspot_Click(object sender, RoutedEventArgs e) => ShowHotspot();
-
 
     private void NavArp_Click(object sender, RoutedEventArgs e) => ShowArp();
     private void NavTrafficControl_Click(object sender, RoutedEventArgs e) => ShowTrafficControl();
@@ -2483,8 +2377,6 @@ public partial class MainWindow : Window
 
     private void OpenSettingsEvent(object sender, ExecutedRoutedEventArgs e)
     {
-
-
         ShowSettings();
     }
 
@@ -2816,61 +2708,20 @@ public partial class MainWindow : Window
         catch { return false; }
     }
 
-
-    private readonly ConcurrentDictionary<string, long> _dropCounters = new();
-    private long _totalParsed;
-    private long _totalAdded;
-    private DateTime _lastDebugWrite = DateTime.MinValue;
-
-    private void LogDrop(string reason)
-    {
-        _dropCounters.AddOrUpdate(reason, 1, (_, v) => v + 1);
-    }
-
-    private async void WriteDebugLog()
-    {
-        var now = DateTime.Now;
-        if ((now - _lastDebugWrite).TotalSeconds < 5) return;
-        _lastDebugWrite = now;
-        try
-        {
-            var logPath = System.IO.Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "RhinoSniff", "packet_debug.log");
-            var dir = System.IO.Path.GetDirectoryName(logPath);
-            if (!System.IO.Directory.Exists(dir)) System.IO.Directory.CreateDirectory(dir);
-            var lines = new System.Text.StringBuilder();
-            lines.AppendLine($"=== {now:yyyy-MM-dd HH:mm:ss} ===");
-            lines.AppendLine($"RAW NPCAP: total={Interlocked.Read(ref _rawArrivalCount)} tcpv4={Interlocked.Read(ref _rawTcpv4Arrival)} udpv4={Interlocked.Read(ref _rawUdpv4Arrival)} tcpv6={Interlocked.Read(ref _rawTcpv6Arrival)} udpv6={Interlocked.Read(ref _rawUdpv6Arrival)} otherv6={Interlocked.Read(ref _rawOtherv6Arrival)} other={Interlocked.Read(ref _rawOtherArrival)} parseFail={Interlocked.Read(ref _rawParseFailArrival)}");
-            lines.AppendLine($"Total parsed: {Interlocked.Read(ref _totalParsed)}");
-            lines.AppendLine($"Total added to grid: {Interlocked.Read(ref _totalAdded)}");
-            lines.AppendLine($"Grid rows: dataSource={dataSource.Count} gamesDataSource={gamesDataSource.Count}");
-            lines.AppendLine($"Settings: ShowTcp={Globals.Settings.ShowTcpPackets} ShowUdp={Globals.Settings.ShowUdpPackets} PortsInverse={Globals.Settings.PortsInverse} Ports=[{string.Join(",", Globals.Settings.Ports)}] DeviceIps=[{string.Join(",", Globals.Settings.DeviceFilterIps ?? new System.Collections.Generic.List<string>())}] IspRules=[{string.Join(",", Globals.Settings.IspFilters ?? new System.Collections.Generic.List<string>())}] IspBehavior={Globals.Settings.IspFilterBehavior} ActiveFilters=[{string.Join(",", Globals.Settings.ActiveGameFilters ?? new System.Collections.Generic.List<FilterPreset>())}]");
-            lines.AppendLine("Drop reasons:");
-            foreach (var kvp in _dropCounters.OrderByDescending(x => x.Value))
-                lines.AppendLine($"  {kvp.Key}: {kvp.Value}");
-            lines.AppendLine();
-            await System.IO.File.WriteAllTextAsync(logPath, lines.ToString());
-        }
-        catch { }
-    }
-
     private async void PacketParser(PacketWrapper pw)
     {
         var destPort = 0;
         try
         {
-            Interlocked.Increment(ref _totalParsed);
+            if (pw.Protocol == ProtocolType.Reserved254) { return; }
 
-            if (pw.Protocol == ProtocolType.Reserved254) { LogDrop("Reserved254"); WriteDebugLog(); return; }
+            if (pw.Protocol != ProtocolType.Tcp && pw.Protocol != ProtocolType.Udp) { return; }
 
-            if (pw.Protocol != ProtocolType.Tcp && pw.Protocol != ProtocolType.Udp) { LogDrop($"NotTcpUdp:{pw.Protocol}"); WriteDebugLog(); return; }
-
-            if (!await Globals.Container.GetInstance<IPacketFilter>().FilterPacketAsync(pw)) { LogDrop("FilterPacketAsync=false"); WriteDebugLog(); return; }
+            if (!await Globals.Container.GetInstance<IPacketFilter>().FilterPacketAsync(pw)) { return; }
 
             var packet = pw.Packet;
 
-            if (packet == null) { LogDrop("PacketNull"); WriteDebugLog(); return; }
+            if (packet == null) { return; }
 
 
             var isSpoofed = false;
@@ -2893,8 +2744,8 @@ public partial class MainWindow : Window
             var udpPacket = packet.Extract<UdpPacket>();
 
 
-            if (pw.Protocol == ProtocolType.Tcp && tcpPacket == null) { LogDrop("TcpExtractNull"); WriteDebugLog(); return; }
-            if (pw.Protocol == ProtocolType.Udp && udpPacket == null) { LogDrop("UdpExtractNull"); WriteDebugLog(); return; }
+            if (pw.Protocol == ProtocolType.Tcp && tcpPacket == null) { return; }
+            if (pw.Protocol == ProtocolType.Udp && udpPacket == null) { return; }
 
             var destinationAddress = IPAddress.Any;
             var flagUri = string.Empty;
@@ -2918,17 +2769,6 @@ public partial class MainWindow : Window
                 else if (protocol == ProtocolType.Udp) Interlocked.Increment(ref udpCount);
                 var dst = ipPacketEarly.DestinationAddress;
                 var src = ipPacketEarly.SourceAddress;
-
-
-                if (isPoisoning && arpDevices.Targets != null)
-                {
-                    foreach (var t in arpDevices.Targets)
-                    {
-                        if (t?.Ip == null) continue;
-                        if (src != null && src.Equals(t.Ip)) Interlocked.Increment(ref _ppUpFromTarget);
-                        if (dst != null && dst.Equals(t.Ip)) Interlocked.Increment(ref _ppDownToTarget);
-                    }
-                }
 
 
                 if (dst != null && ValidateIP(dst))
@@ -3187,8 +3027,6 @@ public partial class MainWindow : Window
                     : (tcpPacket?.DestinationPort ?? 0);
                 if (ShouldDiscardPacket(protocol, dpForDiscard, udpPacket))
                 {
-                    LogDrop($"FilterDiscard:{protocol}:{dpForDiscard}");
-                    WriteDebugLog();
                     return;
                 }
 
@@ -3216,8 +3054,6 @@ public partial class MainWindow : Window
                     {
                         if (ufAction == FilterAction.Discard)
                         {
-                            LogDrop($"UserFilterDiscard:{protocol}:{dpForDiscard}");
-                            WriteDebugLog();
                             return;
                         }
 
@@ -3234,15 +3070,13 @@ public partial class MainWindow : Window
                     ipPacket = (IPPacket) tcpPacket.ParentPacket;
                     if (!ValidateIP(ipPacket.DestinationAddress))
                     {
-                        LogDrop($"TcpValidateIP:{ipPacket.DestinationAddress}");
                         status = false;
-                        WriteDebugLog();
                         return;
                     }
 
                     destPort = tcpPacket.DestinationPort;
                     destinationAddress = ipPacket.DestinationAddress;
-                    if (blacklistedPorts.Contains(destPort)) { LogDrop($"TcpBlacklistedPort:{destPort}"); WriteDebugLog(); return; }
+                    if (blacklistedPorts.Contains(destPort)) { return; }
                     if (Globals.Settings.PacketAnalyser)
                         analyserData.TryAdd(ipPacket.DestinationAddress, packet);
                     break;
@@ -3251,22 +3085,18 @@ public partial class MainWindow : Window
                     ipPacket = (IPPacket) udpPacket.ParentPacket;
                     if (!ValidateIP(ipPacket.DestinationAddress))
                     {
-                        LogDrop($"UdpValidateIP:{ipPacket.DestinationAddress}");
                         status = false;
-                        WriteDebugLog();
                         return;
                     }
 
                     destPort = udpPacket.DestinationPort;
                     destinationAddress = ipPacket.DestinationAddress;
-                    if (blacklistedPorts.Contains(destPort)) { LogDrop($"UdpBlacklistedPort:{destPort}"); WriteDebugLog(); return; }
+                    if (blacklistedPorts.Contains(destPort)) { return; }
                     if (Globals.Settings.PacketAnalyser)
                         analyserData.TryAdd(ipPacket.DestinationAddress, packet);
                     break;
 
                 default:
-                    LogDrop($"DefaultProtocol:{protocol}");
-                    WriteDebugLog();
                     return;
             }
 
@@ -3276,11 +3106,11 @@ public partial class MainWindow : Window
                 var portInList = Globals.Settings.Ports.Contains((ushort)destPort);
                 if (Globals.Settings.PortsInverse)
                 {
-                    if (!portInList) { LogDrop($"PortWhitelist:{destPort}"); WriteDebugLog(); return; }
+                    if (!portInList) { return; }
                 }
                 else
                 {
-                    if (portInList) { LogDrop($"PortBlacklist:{destPort}"); WriteDebugLog(); return; }
+                    if (portInList) { return; }
                 }
             }
 
@@ -3296,12 +3126,11 @@ public partial class MainWindow : Window
                     if (string.IsNullOrWhiteSpace(ip)) continue;
                     if (srcStr == ip || dstStr == ip) { allowed = true; break; }
                 }
-                if (!allowed) { LogDrop($"DeviceFilter:src={srcStr},dst={dstStr}"); WriteDebugLog(); return; }
+                if (!allowed) { return; }
             }
 
             if (status)
             {
-                Interlocked.Increment(ref _totalAdded);
                 var found = false;
                 var label = string.Empty;
                 foreach (var item in Globals.Settings.Labels.Where(item =>
@@ -3336,12 +3165,9 @@ public partial class MainWindow : Window
                         }, matchedGameFilter);
                     });
             }
-            WriteDebugLog();
         }
         catch (Exception error)
         {
-            LogDrop($"EXCEPTION:{error.GetType().Name}:{error.Message}");
-            WriteDebugLog();
             await error.AutoDumpExceptionAsync();
         }
     }

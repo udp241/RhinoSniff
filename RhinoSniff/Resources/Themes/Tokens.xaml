@@ -12,7 +12,7 @@
     <SolidColorBrush x:Key="StatusWarning" Color="#FFEAB308" />
     <SolidColorBrush x:Key="StatusInfo" Color="#FF42A5F5" />
 
-    <!-- Phase 9 Filter wizard / dialog tints (theme-agnostic, alpha-based) -->
+    <!-- Filter wizard / dialog tints (theme-agnostic, alpha-based) -->
     <!-- Highlight and Discard tints are 15%-alpha versions of StatusSuccess / StatusDanger,
          used as card icon backgrounds in FilterActionDialog and CreateFilterWizard Step 2. -->
     <SolidColorBrush x:Key="HighlightTint" Color="#2622C55E" />
@@ -34,7 +34,7 @@
     <SolidColorBrush x:Key="PillLockedBg" Color="#1AEAB308" />
     <SolidColorBrush x:Key="PillLockedText" Color="#FFEAB308" />
 
-    <!-- Platform tag colors (used later in Phase 3 filter cards) -->
+    <!-- Platform tag colors -->
     <SolidColorBrush x:Key="PlatformXbox" Color="#FF16A34A" />
     <SolidColorBrush x:Key="PlatformPC" Color="#FF9333EA" />
     <SolidColorBrush x:Key="PlatformPSN" Color="#FF2563EB" />
@@ -44,7 +44,7 @@
     <SolidColorBrush x:Key="PlatformServer" Color="#FF0EA5E9" />
     <SolidColorBrush x:Key="PlatformUniversal" Color="#FF6B7280" />
 
-    <!-- Traffic Control action tags (Phase 8) -->
+    <!-- Traffic Control action tags -->
     <!-- TC action palette: Drop=red, Lag=yellow, Throttle=orange, Reorder=purple, Duplicate=blue -->
     <SolidColorBrush x:Key="ActionLag" Color="#FFEAB308" />
     <SolidColorBrush x:Key="ActionDrop" Color="#FFDC2626" />
@@ -60,7 +60,7 @@
     <SolidColorBrush x:Key="ProtoBothBg" Color="#1A00BFA5" />
     <SolidColorBrush x:Key="ProtoBothText" Color="#FF00BFA5" />
 
-    <!-- Data In / Data Out (Phase 2 rename of Up/Down) -->
+    <!-- Data In / Data Out -->
     <SolidColorBrush x:Key="DataInText" Color="#FF66BB6A" />
     <SolidColorBrush x:Key="DataInBg" Color="#1A66BB6A" />
     <SolidColorBrush x:Key="DataOutText" Color="#FF42A5F5" />
