@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>RhinoSniff_Setup</AssemblyName>
+    <RootNamespace>RhinoSniffSetup</RootNamespace>
+    <ApplicationIcon>assets\rhinosniff-ico.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>3.0.3</Version>
+    <AssemblyVersion>3.0.3.0</AssemblyVersion>
+    <FileVersion>3.0.3.0</FileVersion>
+    <Product>RhinoSniff Setup</Product>
+    <Company>Rhino</Company>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Brand art embedded into the setup exe -->
+    <Resource Include="assets\rhino.png" />
+    <Resource Include="assets\rhino-512.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The whole app, embedded so the installer is a single .exe.
+         These are produced by setup\build_setup.bat right before publish;
+         the Condition lets a bare 'dotnet build' still compile without them. -->
+    <EmbeddedResource Include="RhinoSniff.payload.zip" Condition="Exists('RhinoSniff.payload.zip')">
+      <LogicalName>RhinoSniff.payload.zip</LogicalName>
+    </EmbeddedResource>
+    <!-- Optional: drop npcap-*.exe in tools\ and the build bundles it here. -->
+    <EmbeddedResource Include="npcap.exe" Condition="Exists('npcap.exe')">
+      <LogicalName>npcap.exe</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

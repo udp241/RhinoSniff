@@ -1,0 +1,211 @@
+<Window x:Class="RhinoSniffSetup.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="RhinoSniff Setup"
+        Width="560" Height="660"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI" UseLayoutRounding="True" SnapsToDevicePixels="True">
+
+    <Window.Resources>
+        <!-- Install button -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#06201C"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="b" CornerRadius="12" Padding="14">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#00BFA5" Offset="0"/>
+                                    <GradientStop Color="#00E6CB" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Effect>
+                                <DropShadowEffect Color="#00BFA5" BlurRadius="28" ShadowDepth="0" Opacity="0.45"/>
+                            </Border.Effect>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="b" Property="RenderTransform">
+                                    <Setter.Value><TranslateTransform Y="-2"/></Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="b" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Secondary (Browse / close) -->
+        <Style x:Key="GhostButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#B9C2C7"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="b" CornerRadius="10" Padding="16,10"
+                                Background="#17171F" BorderBrush="#2A2A35" BorderThickness="1">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="b" Property="BorderBrush" Value="#5500BFA5"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- Outer rounded frame -->
+    <Border CornerRadius="16" BorderThickness="1" BorderBrush="#2E00BFA5" ClipToBounds="True">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0.6,1">
+                <GradientStop Color="#13131D" Offset="0"/>
+                <GradientStop Color="#0B0B12" Offset="0.6"/>
+                <GradientStop Color="#09090F" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.Background>
+
+        <Grid>
+            <!-- ===== live background ===== -->
+            <Canvas x:Name="BgCanvas" ClipToBounds="True">
+                <!-- drifting glow blobs -->
+                <Ellipse Width="360" Height="360" Canvas.Left="-80" Canvas.Top="-120" Opacity="0.5">
+                    <Ellipse.Effect><BlurEffect Radius="70"/></Ellipse.Effect>
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#00BFA5" Offset="0"/>
+                            <GradientStop Color="#0000BFA5" Offset="0.7"/>
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                    <Ellipse.RenderTransform><TranslateTransform x:Name="Blob1T"/></Ellipse.RenderTransform>
+                </Ellipse>
+                <Ellipse Width="300" Height="300" Canvas.Left="320" Canvas.Top="440" Opacity="0.28">
+                    <Ellipse.Effect><BlurEffect Radius="70"/></Ellipse.Effect>
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#1B8CFF" Offset="0"/>
+                            <GradientStop Color="#001B8CFF" Offset="0.7"/>
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                    <Ellipse.RenderTransform><TranslateTransform x:Name="Blob2T"/></Ellipse.RenderTransform>
+                </Ellipse>
+
+                <!-- pulsing signal rings (centered ~behind the logo at 280,150) -->
+                <Ellipse x:Name="Ring1" Width="80" Height="80" Canvas.Left="240" Canvas.Top="110"
+                         Stroke="#00BFA5" StrokeThickness="2" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                    <Ellipse.RenderTransform><ScaleTransform x:Name="Ring1S" ScaleX="0.2" ScaleY="0.2"/></Ellipse.RenderTransform>
+                </Ellipse>
+                <Ellipse x:Name="Ring2" Width="80" Height="80" Canvas.Left="240" Canvas.Top="110"
+                         Stroke="#00BFA5" StrokeThickness="2" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                    <Ellipse.RenderTransform><ScaleTransform x:Name="Ring2S" ScaleX="0.2" ScaleY="0.2"/></Ellipse.RenderTransform>
+                </Ellipse>
+                <Ellipse x:Name="Ring3" Width="80" Height="80" Canvas.Left="240" Canvas.Top="110"
+                         Stroke="#00BFA5" StrokeThickness="2" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                    <Ellipse.RenderTransform><ScaleTransform x:Name="Ring3S" ScaleX="0.2" ScaleY="0.2"/></Ellipse.RenderTransform>
+                </Ellipse>
+
+                <!-- particles get added here in code-behind -->
+                <Canvas x:Name="ParticleCanvas"/>
+            </Canvas>
+
+            <!-- ===== title bar (drag + close) ===== -->
+            <Grid VerticalAlignment="Top" Height="40" Background="Transparent"
+                  MouseLeftButtonDown="TitleBar_Drag">
+                <Button x:Name="CloseBtn" Content="&#10005;" Width="28" Height="28"
+                        HorizontalAlignment="Right" Margin="0,8,12,0" Foreground="#8A97A0"
+                        Background="Transparent" BorderThickness="0" Cursor="Hand"
+                        Click="Close_Click" FontSize="13"/>
+            </Grid>
+
+            <!-- ===== content ===== -->
+            <Grid Margin="44,46,44,26">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>  <!-- logo -->
+                    <RowDefinition Height="Auto"/>  <!-- wordmark -->
+                    <RowDefinition Height="Auto"/>  <!-- pill -->
+                    <RowDefinition Height="Auto"/>  <!-- tagline -->
+                    <RowDefinition Height="Auto"/>  <!-- path -->
+                    <RowDefinition Height="*"/>     <!-- spacer -->
+                    <RowDefinition Height="Auto"/>  <!-- progress -->
+                    <RowDefinition Height="Auto"/>  <!-- status -->
+                    <RowDefinition Height="Auto"/>  <!-- action button -->
+                    <RowDefinition Height="Auto"/>  <!-- footer -->
+                </Grid.RowDefinitions>
+
+                <!-- logo -->
+                <Image Grid.Row="0" Width="104" Height="104" HorizontalAlignment="Center"
+                       Source="/assets/rhino-512.png" RenderOptions.BitmapScalingMode="HighQuality">
+                    <Image.Effect><DropShadowEffect Color="#00BFA5" BlurRadius="26" ShadowDepth="0" Opacity="0.5"/></Image.Effect>
+                </Image>
+
+                <!-- wordmark -->
+                <TextBlock Grid.Row="1" HorizontalAlignment="Center" Margin="0,20,0,0" FontSize="30" FontWeight="Bold">
+                    <Run Text="Rhino" Foreground="#F2F5F6"/><Run Text="Sniff" Foreground="#00D6BB"/>
+                </TextBlock>
+
+                <!-- version pill -->
+                <Border Grid.Row="2" HorizontalAlignment="Center" Margin="0,12,0,0"
+                        CornerRadius="999" Padding="12,3" Background="#1F00BFA5" BorderBrush="#5900BFA5" BorderThickness="1">
+                    <TextBlock x:Name="VersionPill" Text="VERSION 3.0.3" FontSize="11" FontWeight="SemiBold" Foreground="#00D6BB"/>
+                </Border>
+
+                <!-- tagline -->
+                <TextBlock Grid.Row="3" HorizontalAlignment="Center" Margin="0,14,0,0"
+                           Text="Packet sniffer &amp; network analysis tool" Foreground="#8A97A0" FontSize="13"/>
+
+                <!-- install path -->
+                <Grid Grid.Row="4" Margin="0,30,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" CornerRadius="10" Background="#0A0A12" BorderBrush="#23232F" BorderThickness="1">
+                        <TextBox x:Name="PathBox" Background="Transparent" BorderThickness="0" Foreground="#CFD6DA"
+                                 VerticalContentAlignment="Center" Padding="14,0" Height="42" FontSize="12.5"
+                                 IsReadOnly="True"/>
+                    </Border>
+                    <Button x:Name="BrowseBtn" Grid.Column="1" Margin="10,0,0,0" Content="Browse"
+                            Style="{StaticResource GhostButton}" Click="Browse_Click"/>
+                </Grid>
+
+                <!-- progress -->
+                <Border Grid.Row="6" Height="8" CornerRadius="999" Background="#0A0A12"
+                        BorderBrush="#1E1E28" BorderThickness="1" ClipToBounds="True">
+                    <Border x:Name="ProgressFill" HorizontalAlignment="Left" Width="0" CornerRadius="999">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#008C7A" Offset="0"/>
+                                <GradientStop Color="#00D6BB" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                </Border>
+
+                <!-- status line -->
+                <TextBlock x:Name="StatusText" Grid.Row="7" Margin="0,10,0,0" Height="16"
+                           Foreground="#8A97A0" FontSize="12" FontFamily="Consolas"/>
+
+                <!-- action button -->
+                <Button x:Name="ActionBtn" Grid.Row="8" Margin="0,18,0,0"
+                        Content="Install RhinoSniff" Style="{StaticResource PrimaryButton}" Click="Action_Click"/>
+
+                <!-- footer -->
+                <TextBlock Grid.Row="9" HorizontalAlignment="Center" Margin="0,18,0,0"
+                           Text="github.com/udp241  &#183;  free &amp; open source" Foreground="#4E5A60" FontSize="11"/>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>
