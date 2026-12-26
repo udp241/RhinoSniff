@@ -675,10 +675,8 @@ public partial class MainWindow : Window
 
     private void CopyMenuItemEvent(object sender, ExecutedRoutedEventArgs e)
     {
-        if (MainDataGrid.SelectedItem == null || e.OriginalSource is not DataGridCell dgCell) return;
-
-        if (dgCell.Content is ContentPresenter presenter && presenter.Content is CaptureGrid captureGrid)
-            captureGrid.IpAddress.ToString().CopyToClipboard();
+        if (MainDataGrid.SelectedItem is not CaptureGrid captureGrid || captureGrid.IpAddress == null) return;
+        captureGrid.IpAddress.ToString().CopyToClipboard();
     }
 
     private void DataGridView_MouseDoubleClick(object sender, MouseButtonEventArgs e)
