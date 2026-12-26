@@ -36,10 +36,31 @@ namespace RhinoSniff.Views
         private async void Lookup_Click(object sender, RoutedEventArgs e)
         {
             var text = IpBox.Text?.Trim();
-            if (string.IsNullOrEmpty(text) || !IPAddress.TryParse(text, out var ip))
+            if (string.IsNullOrEmpty(text))
             {
-                ShowError("Enter a valid IPv4 address.");
+                ShowError("Enter an IP address or hostname.");
                 return;
+            }
+
+            IPAddress ip;
+            if (!IPAddress.TryParse(text, out ip))
+            {
+                try
+                {
+                    var entries = await System.Net.Dns.GetHostAddressesAsync(text);
+                    ip = Array.Find(entries, a => a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+                         ?? Array.Find(entries, a => a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6);
+                }
+                catch (Exception ex)
+                {
+                    ShowError($"Could not resolve {text}: {ex.Message}");
+                    return;
+                }
+                if (ip == null)
+                {
+                    ShowError($"Could not resolve {text}.");
+                    return;
+                }
             }
 
             ResultCard.Visibility = Visibility.Collapsed;
