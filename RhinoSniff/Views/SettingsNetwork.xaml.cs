@@ -8,8 +8,6 @@ using RhinoSniff.Windows;
 
 namespace RhinoSniff.Views
 {
-
-
     public partial class SettingsNetwork : UserControl
     {
         private readonly MainWindow _host;
@@ -49,14 +47,14 @@ namespace RhinoSniff.Views
                 AdapterIpText.Text = string.IsNullOrWhiteSpace(adapter.IpAddress) ? "—" : adapter.IpAddress;
                 UpPillText.Text = "UP";
             }
-            catch {  }
+            catch { }
         }
 
         private async void Persist()
         {
             if (!_loaded) return;
             try { await Globals.Container.GetInstance<IServerSettings>().UpdateSettingsAsync(); }
-            catch {  }
+            catch { }
         }
 
         private void AutoDetectToggle_Click(object sender, System.Windows.RoutedEventArgs e)
@@ -67,7 +65,6 @@ namespace RhinoSniff.Views
 
         private void ShowInactiveToggle_Click(object sender, System.Windows.RoutedEventArgs e)
         {
-
             Globals.Settings.HideInterfaces = !(ShowInactiveToggle.IsChecked == true);
             Persist();
         }

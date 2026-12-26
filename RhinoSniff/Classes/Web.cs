@@ -22,14 +22,12 @@ namespace RhinoSniff.Classes
         private static readonly Timer _batchTimer;
         private static int _processingBatch;
 
-
         private const string BatchUrl = "http://ip-api.com/batch?fields=66846719";
         private const int BatchSize = 100;
         private const int BatchIntervalMs = 1500;
 
         static Web()
         {
-
 
             Client = DohHttp.CreateClient(TimeSpan.FromSeconds(15));
             Client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("RhinoSniff",
@@ -169,7 +167,6 @@ namespace RhinoSniff.Classes
 
                 if (cacheModified)
                     geoCacheManager.WriteCache(geoCache);
-
 
                 foreach (var ip in batch)
                     if (_pending.TryRemove(ip, out var tcs))

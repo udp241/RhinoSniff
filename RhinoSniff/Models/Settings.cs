@@ -69,10 +69,8 @@ namespace RhinoSniff.Models
 
         [JsonProperty("SidebarCollapsed")] public bool SidebarCollapsed { get; set; }
 
-
         [JsonProperty("FilterActions")]
         public Dictionary<FilterPreset, FilterAction> FilterActions { get; set; } = new();
-
 
         [JsonProperty("IspFilters")]
         public List<string> IspFilters { get; set; } = new();
@@ -80,58 +78,44 @@ namespace RhinoSniff.Models
         [JsonProperty("IspFilterBehavior")]
         public IspFilterBehavior IspFilterBehavior { get; set; } = IspFilterBehavior.Hide;
 
-
         [JsonProperty("HiddenIsps")]
         public List<string> HiddenIsps { get; set; } = new();
-
 
         [JsonProperty("DeviceFilterIps")]
         public List<string> DeviceFilterIps { get; set; } = new();
 
-
         [JsonProperty("DisableRemoteNetworkWarning")]
         public bool DisableRemoteNetworkWarning { get; set; }
-
 
         [JsonProperty("Hotkeys")]
         public Dictionary<HotkeyAction, HotkeyBinding> Hotkeys { get; set; } = new();
 
-
         [JsonProperty("EnableNotifications")]
         public bool EnableNotifications { get; set; } = true;
-
 
         [JsonProperty("AutoSaveCapture")]
         public bool AutoSaveCapture { get; set; }
 
-
         [JsonProperty("AutoDetectInterfaces")]
         public bool AutoDetectInterfaces { get; set; } = true;
-
 
         [JsonProperty("NetworkInspectMode")]
         public bool NetworkInspectMode { get; set; }
 
-
         [JsonProperty("MaxPacketsInMemory")]
         public int MaxPacketsInMemory { get; set; } = 10000;
-
 
         [JsonProperty("CaptureBufferSizeKb")]
         public int CaptureBufferSizeKb { get; set; } = 1024;
 
-
         [JsonProperty("AccentColorHex")]
         public string AccentColorHex { get; set; } = "#00897b";
-
 
         [JsonProperty("FontFamily")]
         public string FontFamily { get; set; } = "Gotham";
 
-
         [JsonProperty("TrafficRules")]
         public List<TrafficRule> TrafficRules { get; set; } = new();
-
 
         [JsonProperty("UserFilters")]
         public List<UserFilter> UserFilters { get; set; } = new();

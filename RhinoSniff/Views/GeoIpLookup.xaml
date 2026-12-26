@@ -13,7 +13,6 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Header -->
         <Border Grid.Row="0" Background="{DynamicResource AppBg}" Padding="14,10"
                 BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1">
             <Grid>
@@ -30,7 +29,6 @@
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="14,14,14,20">
             <StackPanel>
-                <!-- Input card -->
                 <Border Background="{DynamicResource CardBg}"
                         BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
                         CornerRadius="8" Padding="16" Margin="0,0,0,14">
@@ -77,7 +75,6 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Result card -->
                 <Border x:Name="ResultCard" Background="{DynamicResource CardBg}"
                         BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
                         CornerRadius="8" Padding="16"
@@ -111,7 +108,6 @@
                         </Grid>
 
                         <UniformGrid Columns="2" Rows="7" Margin="0,0,0,0">
-                            <!-- row helpers: label + value repeated -->
                             <StackPanel Margin="0,0,0,8">
                                 <TextBlock Text="COUNTRY" FontSize="9" FontWeight="Bold"
                                            Foreground="{DynamicResource TextFaint}" />
@@ -188,7 +184,6 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Error card -->
                 <Border x:Name="ErrorCard" Background="{DynamicResource CardBg}"
                         BorderBrush="{DynamicResource StatusDanger}" BorderThickness="1"
                         CornerRadius="8" Padding="14,10"

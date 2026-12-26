@@ -13,7 +13,6 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Header -->
         <Border Grid.Row="0" Background="{DynamicResource AppBg}" Padding="14,10"
                 BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1">
             <Grid>
@@ -36,10 +35,8 @@
             </Grid>
         </Border>
 
-        <!-- Body -->
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="14,14,14,20">
             <StackPanel>
-                <!-- Add card -->
                 <Border Background="{DynamicResource CardBg}"
                         BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
                         CornerRadius="8" Padding="16">
@@ -78,7 +75,6 @@
                             </Button>
                         </Grid>
 
-                        <!-- Empty state -->
                         <Border x:Name="EmptyBanner" Visibility="Collapsed"
                                 Background="{DynamicResource InputBg}"
                                 BorderBrush="{DynamicResource InputBorder}" BorderThickness="1"
@@ -97,10 +93,8 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- ISP rows -->
                         <ItemsControl x:Name="IspList" Margin="0,6,0,0" />
 
-                        <!-- Behavior -->
                         <Border Margin="0,14,0,0" Background="{DynamicResource InputBg}"
                                 BorderBrush="{DynamicResource InputBorder}" BorderThickness="1"
                                 CornerRadius="6" Padding="12">

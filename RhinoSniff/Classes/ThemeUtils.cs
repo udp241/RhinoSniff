@@ -59,11 +59,10 @@ namespace RhinoSniff.Classes
                 JsonConvert.DeserializeObject<ThemeExport>(
                     await Security.DecryptThemeAsync(await File.ReadAllTextAsync(path)));
             if (theme == null) return;
-
+            
             Globals.Settings.ColorType = theme.ThemeObject.PrimaryColor;
             if (theme.BackgroundFileName != null && theme.PictureBytes != null)
             {
-
                 var safeFileName = Path.GetFileName(theme.BackgroundFileName);
                 if (string.IsNullOrWhiteSpace(safeFileName) || safeFileName.Contains(".."))
                 {
@@ -77,8 +76,7 @@ namespace RhinoSniff.Classes
                     if (!Directory.Exists(imagesDir))
                         Directory.CreateDirectory(imagesDir);
                     var imagePath = Path.Combine(imagesDir, safeFileName);
-
-
+                    
                     var resolvedPath = Path.GetFullPath(imagePath);
                     var resolvedDir = Path.GetFullPath(imagesDir);
                     if (!resolvedPath.StartsWith(resolvedDir, StringComparison.OrdinalIgnoreCase))
@@ -182,7 +180,6 @@ namespace RhinoSniff.Classes
                         }
                         catch
                         {
-
                             var fallback = Color.FromRgb(0, 137, 123);
                             ITheme theme = MaterialDesignThemes.Wpf.Theme.Create(baseTheme, fallback, fallback);
                             Application.Current.Resources.SetTheme(theme);

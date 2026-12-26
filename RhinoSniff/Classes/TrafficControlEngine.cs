@@ -10,17 +10,12 @@ using SharpDivert;
 
 namespace RhinoSniff.Classes
 {
-
-
     public sealed class TrafficControlEngine : IDisposable
     {
-
-
         private List<TrafficRule> _rules;
         private WinDivert _divert;
         private volatile bool _running;
         private Thread _receiveThread;
-
 
         private long _processed, _dropped, _delayed, _reordered, _duplicated, _throttled;
 
@@ -31,28 +26,20 @@ namespace RhinoSniff.Classes
         public long Duplicated => Interlocked.Read(ref _duplicated);
         public long Throttled => Interlocked.Read(ref _throttled);
 
-
         public event Action<long, long, long, long, long, long> StatsUpdated;
         private Timer _statsTimer;
 
-
         private readonly ConcurrentDictionary<TrafficRule, BurstState> _burstStates = new();
-
 
         private readonly ConcurrentQueue<DeferredPacket> _lagQueue = new();
         private Timer _lagTimer;
 
-
         private readonly ConcurrentDictionary<TrafficRule, ConcurrentQueue<DeferredPacket>> _reorderBuffers = new();
         private Timer _reorderTimer;
 
-
         private readonly ConcurrentDictionary<TrafficRule, TokenBucket> _throttleBuckets = new();
-
-
         private readonly ConcurrentDictionary<TrafficRule, ConcurrentQueue<DeferredPacket>> _throttleQueues = new();
         private Timer _throttleTimer;
-
 
         private readonly ThreadLocal<Random> _rng = new(() => new Random());
 
@@ -60,8 +47,6 @@ namespace RhinoSniff.Classes
         public TrafficControlEngine(List<TrafficRule> rules)
         {
             if (rules == null) throw new ArgumentNullException(nameof(rules));
-
-
             _rules = new List<TrafficRule>(rules);
         }
 
@@ -71,20 +56,15 @@ namespace RhinoSniff.Classes
             if (_running) return;
             _running = true;
 
-
             _processed = _dropped = _delayed = _reordered = _duplicated = _throttled = 0;
-
 
             foreach (var rule in _rules.Where(r => r.Enabled && r.BurstEnabled))
                 _burstStates[rule] = new BurstState(rule.BurstOnMs, rule.BurstOffMs);
 
-
             foreach (var rule in _rules.Where(r => r.Enabled && r.Action == TrafficAction.Throttle))
                 _throttleBuckets[rule] = new TokenBucket(rule.RateKbps);
 
-
             _divert = new WinDivert("ip", WinDivert.Layer.Network, 0, 0);
-
 
             _receiveThread = new Thread(ReceiveLoop)
             {
@@ -94,15 +74,11 @@ namespace RhinoSniff.Classes
             };
             _receiveThread.Start();
 
-
             _lagTimer = new Timer(_ => DrainLagQueue(), null, 0, 5);
-
 
             _reorderTimer = new Timer(_ => FlushReorderBuffers(), null, 20, 20);
 
-
             _throttleTimer = new Timer(_ => DrainThrottleQueue(), null, 0, 10);
-
 
             _statsTimer = new Timer(_ => FireStats(), null, 200, 200);
         }
@@ -120,16 +96,13 @@ namespace RhinoSniff.Classes
             try { _divert?.Dispose(); } catch { }
             _divert = null;
 
-
             while (_lagQueue.TryDequeue(out _)) { }
-
             foreach (var q in _throttleQueues.Values)
                 while (q.TryDequeue(out _)) { }
             _throttleQueues.Clear();
             _reorderBuffers.Clear();
             _burstStates.Clear();
             _throttleBuckets.Clear();
-
 
             _receiveThread?.Join(2000);
             _receiveThread = null;
@@ -139,19 +112,15 @@ namespace RhinoSniff.Classes
 
         public void Dispose() => Stop();
 
-
         public void UpdateRules(List<TrafficRule> rules)
         {
             if (rules == null) return;
-
             var snapshot = new List<TrafficRule>(rules);
-
 
             foreach (var rule in snapshot.Where(r => r.Enabled && r.BurstEnabled))
                 _burstStates.GetOrAdd(rule, r => new BurstState(r.BurstOnMs, r.BurstOffMs));
             foreach (var rule in snapshot.Where(r => r.Enabled && r.Action == TrafficAction.Throttle))
                 _throttleBuckets.GetOrAdd(rule, r => new TokenBucket(r.RateKbps));
-
 
             _rules = snapshot;
         }
@@ -175,9 +144,7 @@ namespace RhinoSniff.Classes
                     Buffer.BlockCopy(recvBuf, 0, packetData, 0, (int)recvLen);
                     var addr = addrBuf[0];
 
-
                     var info = ParsePacket(packetData, addr);
-
 
                     TrafficRule matched = null;
                     foreach (var rule in _rules)
@@ -192,11 +159,9 @@ namespace RhinoSniff.Classes
 
                     if (matched == null)
                     {
-
                         Reinject(packetData, addr);
                         continue;
                     }
-
 
                     if (matched.BurstEnabled && _burstStates.TryGetValue(matched, out var bs) && !bs.IsActive)
                     {
@@ -204,24 +169,20 @@ namespace RhinoSniff.Classes
                         continue;
                     }
 
-
                     if (matched.Probability < 100 && _rng.Value.Next(100) >= matched.Probability)
                     {
                         Reinject(packetData, addr);
                         continue;
                     }
 
-
                     switch (matched.Action)
                     {
                         case TrafficAction.Drop:
                             Interlocked.Increment(ref _dropped);
-
                             break;
 
                         case TrafficAction.Lag:
                             Interlocked.Increment(ref _delayed);
-
                             int delayMs = matched.DelayMs;
                             if (matched.JitterMs > 0)
                             {
@@ -236,12 +197,10 @@ namespace RhinoSniff.Classes
                             Interlocked.Increment(ref _throttled);
                             if (_throttleBuckets.TryGetValue(matched, out var bucket) && bucket.TryConsume(packetData.Length))
                             {
-
                                 Reinject(packetData, addr);
                             }
                             else
                             {
-
                                 var ruleQueue = _throttleQueues.GetOrAdd(matched, _ => new ConcurrentQueue<DeferredPacket>());
                                 ruleQueue.Enqueue(new DeferredPacket(packetData, addr,
                                     Environment.TickCount64 + 10));
@@ -249,12 +208,10 @@ namespace RhinoSniff.Classes
                             break;
 
                         case TrafficAction.Reorder:
-
                             if (matched.ReorderPercent >= 100 || _rng.Value.Next(100) < matched.ReorderPercent)
                             {
                                 Interlocked.Increment(ref _reordered);
                                 var buf = _reorderBuffers.GetOrAdd(matched, _ => new ConcurrentQueue<DeferredPacket>());
-
                                 buf.Enqueue(new DeferredPacket(packetData, addr,
                                     Environment.TickCount64 + matched.ReorderWindowMs));
                             }
@@ -265,9 +222,7 @@ namespace RhinoSniff.Classes
                             break;
 
                         case TrafficAction.Duplicate:
-
                             Reinject(packetData, addr);
-
                             if (matched.DuplicatePercent >= 100 || _rng.Value.Next(100) < matched.DuplicatePercent)
                             {
                                 Interlocked.Increment(ref _duplicated);
@@ -275,7 +230,6 @@ namespace RhinoSniff.Classes
                                 Buffer.BlockCopy(packetData, 0, copy, 0, packetData.Length);
                                 if (matched.DuplicateDelayMs > 0)
                                 {
-
                                     _lagQueue.Enqueue(new DeferredPacket(copy, addr,
                                         Environment.TickCount64 + matched.DuplicateDelayMs));
                                 }
@@ -289,12 +243,10 @@ namespace RhinoSniff.Classes
                 }
                 catch (ObjectDisposedException)
                 {
-
                     break;
                 }
                 catch (Exception)
                 {
-
                     if (!_running) break;
                 }
             }
@@ -319,14 +271,12 @@ namespace RhinoSniff.Classes
 
             if (data.Length < 20) return info;
 
-
             byte ihl = (byte)((data[0] & 0x0F) * 4);
             info.Protocol = data[9];
             info.SrcIp = (uint)(data[12] << 24 | data[13] << 16 | data[14] << 8 | data[15]);
             info.DstIp = (uint)(data[16] << 24 | data[17] << 16 | data[18] << 8 | data[19]);
             info.SrcIpStr = $"{data[12]}.{data[13]}.{data[14]}.{data[15]}";
             info.DstIpStr = $"{data[16]}.{data[17]}.{data[18]}.{data[19]}";
-
 
             if ((info.Protocol == 6 || info.Protocol == 17) && data.Length >= ihl + 4)
             {
@@ -340,14 +290,11 @@ namespace RhinoSniff.Classes
 
         private bool Matches(TrafficRule rule, PacketInfo pkt)
         {
-
             if (rule.Protocol == TrafficProtocol.TCP && pkt.Protocol != 6) return false;
             if (rule.Protocol == TrafficProtocol.UDP && pkt.Protocol != 17) return false;
 
-
             if (rule.Direction == TrafficDirection.Inbound && pkt.Outbound) return false;
             if (rule.Direction == TrafficDirection.Outbound && !pkt.Outbound) return false;
-
 
             switch (rule.TargetMode)
             {
@@ -356,7 +303,6 @@ namespace RhinoSniff.Classes
 
                 case TrafficTargetMode.SpecificIPs:
                     if (rule.TargetIPs == null || rule.TargetIPs.Count == 0) return false;
-
                     bool ipMatch = false;
                     foreach (var ip in rule.TargetIPs)
                     {
@@ -369,7 +315,6 @@ namespace RhinoSniff.Classes
                     if (!MatchesFilter(rule.FilterPreset, pkt)) return false;
                     break;
             }
-
 
             if (rule.Ports != null && rule.Ports.Count > 0)
             {
@@ -385,15 +330,11 @@ namespace RhinoSniff.Classes
             return true;
         }
 
-
         private static bool MatchesFilter(FilterPreset preset, PacketInfo pkt)
         {
-
-
             var meta = FilterRegistry.Get(preset);
             if (meta.Protocol == FilterProtocol.Tcp && pkt.Protocol != 6) return false;
             if (meta.Protocol == FilterProtocol.Udp && pkt.Protocol != 17) return false;
-
 
             var ports = GetFilterPorts(preset);
             if (ports == null || ports.Length == 0) return true;
@@ -406,7 +347,6 @@ namespace RhinoSniff.Classes
             }
             return false;
         }
-
 
         private static (ushort lo, ushort hi)[] GetFilterPorts(FilterPreset p) => p switch
         {
@@ -457,7 +397,6 @@ namespace RhinoSniff.Classes
             catch { }
         }
 
-
         private void DrainLagQueue()
         {
             if (!_running) return;
@@ -469,7 +408,6 @@ namespace RhinoSniff.Classes
             }
         }
 
-
         private void FlushReorderBuffers()
         {
             if (!_running) return;
@@ -479,9 +417,7 @@ namespace RhinoSniff.Classes
                 var queue = kvp.Value;
                 if (queue.IsEmpty) continue;
 
-
                 if (!queue.TryPeek(out var head) || head.ReleaseAt > now) continue;
-
 
                 var batch = new List<DeferredPacket>();
                 while (queue.TryPeek(out var pkt) && pkt.ReleaseAt <= now)
@@ -499,7 +435,6 @@ namespace RhinoSniff.Classes
                     continue;
                 }
 
-
                 var rng = _rng.Value;
                 for (int i = batch.Count - 1; i > 0; i--)
                 {
@@ -510,12 +445,10 @@ namespace RhinoSniff.Classes
             }
         }
 
-
         private void DrainThrottleQueue()
         {
             if (!_running) return;
             var now = Environment.TickCount64;
-
 
             foreach (var kvp in _throttleQueues)
             {
@@ -556,7 +489,6 @@ namespace RhinoSniff.Classes
             }
         }
 
-
         private sealed class BurstState
         {
             private readonly int _onMs, _offMs;
@@ -584,7 +516,6 @@ namespace RhinoSniff.Classes
                 }
             }
         }
-
 
         private sealed class TokenBucket
         {

@@ -5,12 +5,9 @@ using RhinoSniff.Windows;
 
 namespace RhinoSniff.Views
 {
-
-
     public partial class SettingsHost : UserControl
     {
         private readonly MainWindow _host;
-
 
         private SettingsNetwork _net;
         private SettingsGeneral _gen;
@@ -58,7 +55,6 @@ namespace RhinoSniff.Views
         private void UpdateActive(SubPage target)
         {
 
-
             void SetFg(System.Windows.Controls.Control c, bool isActive) =>
                 c?.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty,
                     isActive ? "SidebarItemActive" : "SidebarItemInactive");
@@ -75,7 +71,6 @@ namespace RhinoSniff.Views
         private void SubNavHotkeys_Click(object sender, RoutedEventArgs e)     => ShowSubPage(SubPage.Hotkeys);
         private void SubNavAppearance_Click(object sender, RoutedEventArgs e)  => ShowSubPage(SubPage.Appearance);
         private void SubNavPerformance_Click(object sender, RoutedEventArgs e) => ShowSubPage(SubPage.Performance);
-
 
         public void OpenHotkeys() => ShowSubPage(SubPage.Hotkeys);
     }

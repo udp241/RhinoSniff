@@ -1,10 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <!-- Bumped from net6.0-windows → net6.0-windows10.0.19041.0 in Phase 5
-         for WinRT access (Windows.Networking.NetworkOperators.NetworkOperatorTetheringManager
-         used by HotspotManager). SupportedOSPlatformVersion kept at Win10 1809 so app
-         still runs on older Win10 builds — WinRT APIs are runtime-gated in HotspotManager. -->
     <TargetFramework>net6.0-windows10.0.19041.0</TargetFramework>
     <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
     <UseWPF>true</UseWPF>
@@ -34,7 +30,6 @@
     <PackageTags>network, network analyser</PackageTags>
     <SignAssembly>false</SignAssembly>
     <PublicSign>false</PublicSign>
-    <!-- Phase 8: required for SharpDivert (WinDivert) unsafe header pointer access -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
@@ -346,14 +341,9 @@
     <PackageReference Include="System.ServiceProcess.ServiceController" Version="6.0.1" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
     <PackageReference Include="WpfAnimatedGif" Version="2.0.2" />
-    <!-- Phase 8: WinDivert .NET bindings for Traffic Control packet interception -->
     <PackageReference Include="SharpDivert" Version="1.1.0" />
   </ItemGroup>
 
-  <!-- Phase 8: Copy WinDivert native binaries to output directory.
-       SharpDivert is the .NET binding only — the actual kernel driver (WinDivert64.sys)
-       and unmanaged DLL must sit next to RhinoSniff.exe at runtime, otherwise
-       opening a WinDivert handle will fail with "module not found". -->
   <ItemGroup>
     <None Include="..\WinDivert.dll" Condition="Exists('..\WinDivert.dll')">
       <Link>WinDivert.dll</Link>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
@@ -11,8 +11,6 @@ using RhinoSniff.Windows;
 
 namespace RhinoSniff.Views
 {
-
-
     public partial class SettingsGeneral : UserControl
     {
         private readonly MainWindow _host;
@@ -33,7 +31,6 @@ namespace RhinoSniff.Views
             AutoSaveToggle.IsChecked            = Globals.Settings.AutoSaveCapture;
             AutoRemoveInactiveToggle.IsChecked  = Globals.Settings.AutoRemoveInactive;
             UpdateDiscordPill();
-
 
             CountryFlagsToggle.IsChecked    = Globals.Settings.ShowFlags;
             GeoToggle.IsChecked             = Globals.Settings.Geolocate;
@@ -67,7 +64,6 @@ namespace RhinoSniff.Views
             catch { }
         }
 
-
         private void NotificationsToggle_Click(object sender, RoutedEventArgs e)
         {
             Globals.Settings.EnableNotifications = NotificationsToggle.IsChecked == true;
@@ -84,7 +80,7 @@ namespace RhinoSniff.Views
                 var rpc = Globals.Container.GetInstance<IDiscordPresenceService>();
                 if (on) rpc.Initialize(); else rpc.DeInitialize();
             }
-            catch {  }
+            catch { }
             Persist();
         }
 
@@ -100,7 +96,6 @@ namespace RhinoSniff.Views
             Persist();
         }
 
-
         private void LearnButton_Click(object sender, RoutedEventArgs e) =>
             OpenUrl("https://github.com/rhino/rhinosniff");
 
@@ -115,11 +110,9 @@ namespace RhinoSniff.Views
 
         private void ResetTutorialButton_Click(object sender, RoutedEventArgs e)
         {
-
             try { _host?.NotifyPublic(NotificationType.Info, "Tutorial reset — will replay on next launch."); }
             catch { }
         }
-
 
         private void CountryFlagsToggle_Click(object sender, RoutedEventArgs e)
         {
@@ -177,7 +170,6 @@ namespace RhinoSniff.Views
             Globals.Settings.EnableLabels = EnableLabelsToggle.IsChecked == true;
             Persist();
         }
-
 
         private void OpenLogButton_Click(object sender, RoutedEventArgs e)
         {

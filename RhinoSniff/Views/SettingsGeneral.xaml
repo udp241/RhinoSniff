@@ -12,7 +12,6 @@
             <TextBlock Text="General" FontSize="15" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,14" />
 
-            <!-- Enable notifications -->
             <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
                     BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,10">
                 <Grid>
@@ -32,7 +31,6 @@
                 </Grid>
             </Border>
 
-            <!-- Discord Rich Presence -->
             <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
                     BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,10">
                 <Grid>
@@ -60,7 +58,6 @@
                 </Grid>
             </Border>
 
-            <!-- Auto-save capture data -->
             <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
                     BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,10">
                 <Grid>
@@ -80,7 +77,6 @@
                 </Grid>
             </Border>
 
-            <!-- Auto remove inactive IPs -->
             <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
                     BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,14">
                 <Grid>
@@ -100,7 +96,6 @@
                 </Grid>
             </Border>
 
-            <!-- Resources card -->
             <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
                     BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,0,10">
                 <StackPanel>
@@ -127,7 +122,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- Getting Started Tutorial card -->
             <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
                     BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,0,14">
                 <Grid>
@@ -149,7 +143,6 @@
                 </Grid>
             </Border>
 
-            <!-- Advanced section -->
             <TextBlock Text="Advanced" FontSize="12" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextSecondary}" Margin="0,6,0,8" />
             <TextBlock Text="Legacy toggles preserved from earlier versions."
@@ -158,7 +151,6 @@
             <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
                     BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,10">
                 <StackPanel>
-                    <!-- Country flags -->
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -170,7 +162,6 @@
                                       Style="{StaticResource MaterialDesignSwitchToggleButton}"
                                   Click="CountryFlagsToggle_Click" />
                     </Grid>
-                    <!-- Geolocation -->
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -182,7 +173,6 @@
                                       Style="{StaticResource MaterialDesignSwitchToggleButton}"
                                   Click="GeoToggle_Click" />
                     </Grid>
-                    <!-- Hardware acceleration -->
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -194,7 +184,6 @@
                                       Style="{StaticResource MaterialDesignSwitchToggleButton}"
                                   Click="HardwareAccelToggle_Click" />
                     </Grid>
-                    <!-- Stay on top -->
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -206,7 +195,6 @@
                                       Style="{StaticResource MaterialDesignSwitchToggleButton}"
                                   Click="TopMostToggle_Click" />
                     </Grid>
-                    <!-- Sound alerts -->
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -218,7 +206,6 @@
                                       Style="{StaticResource MaterialDesignSwitchToggleButton}"
                                   Click="SoundAlertsToggle_Click" />
                     </Grid>
-                    <!-- Remember adapter -->
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -230,7 +217,6 @@
                                       Style="{StaticResource MaterialDesignSwitchToggleButton}"
                                   Click="RememberAdapterToggle_Click" />
                     </Grid>
-                    <!-- Auto-show side panel -->
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -242,7 +228,6 @@
                                       Style="{StaticResource MaterialDesignSwitchToggleButton}"
                                   Click="AutoShowPanelToggle_Click" />
                     </Grid>
-                    <!-- Packet Analyser -->
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -254,7 +239,6 @@
                                       Style="{StaticResource MaterialDesignSwitchToggleButton}"
                                   Click="PacketAnalyserToggle_Click" />
                     </Grid>
-                    <!-- IP Labels -->
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -269,7 +253,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- Log file button -->
             <Button x:Name="OpenLogButton" Height="36" HorizontalAlignment="Left" Padding="14,0"
                     Click="OpenLogButton_Click"
                     Style="{StaticResource MaterialDesignOutlinedButton}">

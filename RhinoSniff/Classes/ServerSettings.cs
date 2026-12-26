@@ -37,17 +37,14 @@ namespace RhinoSniff.Classes
 
                 var jsonResp = JsonConvert.DeserializeObject<Settings>(decryptedContents);
                 Globals.Settings = jsonResp ?? new Settings();
-
-
+                
                 var needsSave = false;
-
-
+                
                 if (Globals.Settings.Ports.Count != Globals.Settings.Ports.Distinct().Count())
                 {
                     Globals.Settings.Ports = Globals.Settings.Ports.Distinct().ToList();
                     needsSave = true;
                 }
-
 
                 if (!Globals.Settings.PortsInitialized)
                 {
@@ -57,14 +54,12 @@ namespace RhinoSniff.Classes
                     needsSave = true;
                 }
 
-
                 if (string.Equals(Globals.Settings.AccentColorHex, "#2563eb", System.StringComparison.OrdinalIgnoreCase) ||
                     string.Equals(Globals.Settings.AccentColorHex, "#FF2563EB", System.StringComparison.OrdinalIgnoreCase))
                 {
                     Globals.Settings.AccentColorHex = "#00897b";
                     needsSave = true;
                 }
-
 
                 if (!string.IsNullOrWhiteSpace(Globals.Settings.HexColor) &&
                     !string.Equals(Globals.Settings.HexColor, "#00897B", System.StringComparison.OrdinalIgnoreCase) &&
@@ -76,14 +71,12 @@ namespace RhinoSniff.Classes
                     needsSave = true;
                 }
 
-
                 if (!Globals.Settings.ShowTcpPackets && !Globals.Settings.ShowUdpPackets)
                 {
                     Globals.Settings.ShowTcpPackets = true;
                     Globals.Settings.ShowUdpPackets = true;
                     needsSave = true;
                 }
-
 
                 if (!string.IsNullOrWhiteSpace(Globals.Settings.IspFilter))
                 {
@@ -94,7 +87,6 @@ namespace RhinoSniff.Classes
                     Globals.Settings.IspFilter = "";
                     needsSave = true;
                 }
-
 
                 if (Globals.Settings.HiddenIsps != null && Globals.Settings.HiddenIsps.Count > 0)
                 {
@@ -109,7 +101,6 @@ namespace RhinoSniff.Classes
                     needsSave = true;
                 }
 
-
                 if (!string.IsNullOrWhiteSpace(Globals.Settings.ConsoleIpFilter))
                 {
                     Globals.Settings.DeviceFilterIps ??= new System.Collections.Generic.List<string>();
@@ -119,7 +110,6 @@ namespace RhinoSniff.Classes
                     Globals.Settings.ConsoleIpFilter = "";
                     needsSave = true;
                 }
-
 
                 if (Globals.Settings.FilterActions == null)
                 {
@@ -137,13 +127,11 @@ namespace RhinoSniff.Classes
                     needsSave = true;
                 }
 
-
                 if (Globals.Settings.Hotkeys == null)
                 {
                     Globals.Settings.Hotkeys = new System.Collections.Generic.Dictionary<HotkeyAction, HotkeyBinding>();
                     needsSave = true;
                 }
-
 
                 if (Globals.Settings.UserFilters == null)
                 {
@@ -157,7 +145,6 @@ namespace RhinoSniff.Classes
             catch (Exception e)
             {
                 await e.AutoDumpExceptionAsync();
-
                 Globals.Settings = new Settings();
                 await UpdateSettingsAsync();
             }

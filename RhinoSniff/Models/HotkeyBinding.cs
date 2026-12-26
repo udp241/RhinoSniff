@@ -2,8 +2,6 @@
 
 namespace RhinoSniff.Models
 {
-
-
     public class HotkeyBinding
     {
         [JsonProperty("modifiers")] public uint Modifiers { get; set; }
@@ -11,7 +9,6 @@ namespace RhinoSniff.Models
 
         [JsonIgnore]
         public bool IsSet => Vk != 0;
-
 
         public string Display()
         {

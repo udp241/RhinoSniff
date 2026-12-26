@@ -158,7 +158,6 @@ namespace RhinoSniff.Views
                         var recv = udp.ReceiveAsync();
                         var done = await Task.WhenAny(recv, Task.Delay(timeout, token));
                         sw.Stop();
-
                         replied = true;
                         detail = $"seq={seq} udp sent, no ICMP unreachable (open|filtered) time={sw.ElapsedMilliseconds}ms";
                         _totalMs += sw.ElapsedMilliseconds;

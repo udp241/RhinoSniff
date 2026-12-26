@@ -13,7 +13,6 @@ namespace RhinoSniff.Models
         public FilterCategory Category { get; init; } = FilterCategory.NA;
         public FilterProtocol Protocol { get; init; } = FilterProtocol.Udp;
         public List<FilterPlatform> Platforms { get; init; } = new();
-
         public string AccentHexA { get; init; } = "#1F2937";
         public string AccentHexB { get; init; } = "#111827";
     }
@@ -53,7 +52,6 @@ namespace RhinoSniff.Models
                 };
             }
 
-
             Add(FilterPreset.PSNParty, "PSN Party", "PlayStation party-chat peer-to-peer voice.",
                 FilterCategory.P2P, FilterProtocol.Udp, "#1E3A8A", "#2563EB",
                 FilterPlatform.PlayStation);
@@ -63,7 +61,6 @@ namespace RhinoSniff.Models
             Add(FilterPreset.Discord, "Discord Voice", "Discord voice via Cloudflare TURN relays (UDP 3478-3480 STUN, 19000-19999 relay).",
                 FilterCategory.Server, FilterProtocol.Udp, "#312E81", "#4F46E5",
                 FilterPlatform.PC, FilterPlatform.Mobile);
-
 
             Add(FilterPreset.Fortnite, "Fortnite", "Epic game traffic (UDP 9000-9100).",
                 FilterCategory.Server, FilterProtocol.Udp, "#3730A3", "#6366F1",
@@ -75,11 +72,9 @@ namespace RhinoSniff.Models
                 FilterCategory.Server, FilterProtocol.Udp, "#78350F", "#F59E0B",
                 FilterPlatform.Universal);
 
-
             Add(FilterPreset.CallOfDuty, "Call of Duty", "All COD titles (UDP 3074, 3478-3480, 4379-4380, 27000-27031, 28960).",
                 FilterCategory.Server, FilterProtocol.Udp, "#1C1917", "#44403C",
                 FilterPlatform.Universal);
-
 
             Add(FilterPreset.Valorant, "Valorant", "Riot game servers (UDP 5000-5500, 7000-8000, 8180-8181).",
                 FilterCategory.Server, FilterProtocol.Udp, "#991B1B", "#EF4444",
@@ -103,7 +98,6 @@ namespace RhinoSniff.Models
                 FilterCategory.Server, FilterProtocol.Udp, "#4C1D95", "#8B5CF6",
                 FilterPlatform.Universal);
 
-
             Add(FilterPreset.GTAOnline, "GTA Online", "Rockstar session host (UDP 6672, 61455-61458).",
                 FilterCategory.Server, FilterProtocol.Udp, "#064E3B", "#10B981",
                 FilterPlatform.Universal);
@@ -123,7 +117,6 @@ namespace RhinoSniff.Models
                 FilterCategory.Server, FilterProtocol.Udp, "#14532D", "#65A30D",
                 FilterPlatform.Universal);
 
-
             Add(FilterPreset.RocketLeague, "Rocket League", "Psyonix payload signature.",
                 FilterCategory.Server, FilterProtocol.Udp, "#1E3A8A", "#F59E0B",
                 FilterPlatform.Universal);
@@ -133,7 +126,6 @@ namespace RhinoSniff.Models
             Add(FilterPreset.NBA2K, "NBA 2K", "2K servers (UDP 3074, 5000-5500, 3478-3480).",
                 FilterCategory.Server, FilterProtocol.Udp, "#7C2D12", "#EF4444",
                 FilterPlatform.Universal);
-
 
             Add(FilterPreset.DeadByDaylight, "Dead by Daylight", "BHVR servers (UDP 27000-27200, 8010-8400).",
                 FilterCategory.Server, FilterProtocol.Udp, "#450A0A", "#7F1D1D",
@@ -145,14 +137,12 @@ namespace RhinoSniff.Models
                 FilterCategory.Server, FilterProtocol.Udp, "#4C1D95", "#A855F7",
                 FilterPlatform.Universal);
 
-
             Add(FilterPreset.Tekken, "Tekken 8", "Bandai Namco P2P (UDP 3074).",
                 FilterCategory.P2P, FilterProtocol.Udp, "#7F1D1D", "#B91C1C",
                 FilterPlatform.Universal);
             Add(FilterPreset.MortalKombat, "Mortal Kombat 1", "NetherRealm P2P (UDP 3074).",
                 FilterCategory.P2P, FilterProtocol.Udp, "#713F12", "#CA8A04",
                 FilterPlatform.Universal);
-
 
             Add(FilterPreset.uTorrent, "uTorrent", "BitTorrent traffic signature.",
                 FilterCategory.P2P, FilterProtocol.Udp, "#1E3A8A", "#2563EB",
@@ -161,11 +151,9 @@ namespace RhinoSniff.Models
                 FilterCategory.P2P, FilterProtocol.Udp, "#1F2937", "#4B5563",
                 FilterPlatform.PC);
 
-
             Add(FilterPreset.GTAVConsole, "GTA V (Console)", "Console-only GTA V session (UDP 3074, 6672, 61455-61458).",
                 FilterCategory.Server, FilterProtocol.Udp, "#064E3B", "#10B981",
                 FilterPlatform.PlayStation, FilterPlatform.Xbox);
-
 
             Add(FilterPreset.TCP, "TCP Only", "Match any TCP traffic.",
                 FilterCategory.Universal, FilterProtocol.Tcp, "#1E40AF", "#3B82F6",
@@ -173,7 +161,6 @@ namespace RhinoSniff.Models
             Add(FilterPreset.UDP, "UDP Only", "Match any UDP traffic.",
                 FilterCategory.Universal, FilterProtocol.Udp, "#166534", "#22C55E",
                 FilterPlatform.Universal);
-
 
             Add(FilterPreset.Custom, "Custom Ranges", "Your user-defined port-range rules.",
                 FilterCategory.NA, FilterProtocol.Udp, "#312E81", "#6366F1",

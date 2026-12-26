@@ -2,14 +2,11 @@
 using System.Threading.Tasks;
 using RhinoSniff.Models;
 
-
 using Windows.Networking.Connectivity;
 using Windows.Networking.NetworkOperators;
 
 namespace RhinoSniff.Classes
 {
-
-
     public class HotspotManager
     {
         public class Status
@@ -21,7 +18,6 @@ namespace RhinoSniff.Classes
             public string Passphrase { get; set; } = "";
             public string Error { get; set; }
         }
-
 
         public Status GetStatus()
         {
@@ -64,7 +60,6 @@ namespace RhinoSniff.Classes
             return s;
         }
 
-
         public async Task<(bool Ok, string Error)> ApplyConfigAsync(string ssid, string passphrase)
         {
             if (string.IsNullOrWhiteSpace(ssid)) return (false, "SSID cannot be empty.");
@@ -80,7 +75,6 @@ namespace RhinoSniff.Classes
                 var cfg = mgr.GetCurrentAccessPointConfiguration() ?? new NetworkOperatorTetheringAccessPointConfiguration();
                 cfg.Ssid = ssid;
                 cfg.Passphrase = passphrase;
-
 
                 await mgr.ConfigureAccessPointAsync(cfg);
                 return (true, null);

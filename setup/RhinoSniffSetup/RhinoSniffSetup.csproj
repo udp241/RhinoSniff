@@ -19,19 +19,14 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Brand art embedded into the setup exe -->
     <Resource Include="assets\rhino.png" />
     <Resource Include="assets\rhino-512.png" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The whole app, embedded so the installer is a single .exe.
-         These are produced by setup\build_setup.bat right before publish;
-         the Condition lets a bare 'dotnet build' still compile without them. -->
     <EmbeddedResource Include="RhinoSniff.payload.zip" Condition="Exists('RhinoSniff.payload.zip')">
       <LogicalName>RhinoSniff.payload.zip</LogicalName>
     </EmbeddedResource>
-    <!-- Optional: drop npcap-*.exe in tools\ and the build bundles it here. -->
     <EmbeddedResource Include="npcap.exe" Condition="Exists('npcap.exe')">
       <LogicalName>npcap.exe</LogicalName>
     </EmbeddedResource>

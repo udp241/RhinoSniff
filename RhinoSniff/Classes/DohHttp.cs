@@ -12,12 +12,9 @@ using Newtonsoft.Json.Linq;
 
 namespace RhinoSniff.Classes
 {
-
-
     public static class DohHttp
     {
         private const string DohUrl = "https://1.1.1.1/dns-query";
-
 
         private static readonly HttpClient _dohClient = new(new SocketsHttpHandler
         {
@@ -27,7 +24,6 @@ namespace RhinoSniff.Classes
         {
             Timeout = TimeSpan.FromSeconds(8)
         };
-
 
         public static async Task<IPAddress> ResolveAsync(string host, CancellationToken ct = default)
         {
@@ -45,7 +41,6 @@ namespace RhinoSniff.Classes
 
                 foreach (var a in answers)
                 {
-
                     if ((int?)a["type"] == 1 && IPAddress.TryParse((string)a["data"], out var ip))
                         return ip;
                 }
@@ -56,7 +51,6 @@ namespace RhinoSniff.Classes
                 return null;
             }
         }
-
 
         public static HttpClient CreateClient(TimeSpan? timeout = null)
         {

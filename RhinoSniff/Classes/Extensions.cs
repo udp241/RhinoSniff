@@ -28,13 +28,10 @@ namespace RhinoSniff
 
                 if (ethPacket == null || device.MacAddress == null) return false;
 
-
                 if (!ethPacket.SourceHardwareAddress.ToString().Contains(targetPhysicalAddress.ToString()))
                     return false;
 
-
                 ethPacket.DestinationHardwareAddress = realGatewayAddress;
-
 
                 device.SendPacket(ethPacket);
 
@@ -124,7 +121,6 @@ namespace RhinoSniff
                     PayloadPacket = arpToTarget
                 };
 
-
                 var broadcastMac = PhysicalAddress.Parse("FF-FF-FF-FF-FF-FF");
                 ArpPacket arpToGateway = new(ArpOperation.Request, zeroMac, gatewayIpAddress,
                     device.MacAddress, targetAddress);
@@ -132,7 +128,6 @@ namespace RhinoSniff
                 {
                     PayloadPacket = arpToGateway
                 };
-
 
                 await Task.WhenAll(
                     Task.Run(() => device.SendPacket(ethToTarget)),
@@ -145,7 +140,6 @@ namespace RhinoSniff
             }
         }
 
-
         public static async Task RestoreAsync(this NpcapDevice device, IPAddress targetAddress,
             PhysicalAddress targetMac, IPAddress gatewayIpAddress, PhysicalAddress gatewayMacAddress)
         {
@@ -155,7 +149,6 @@ namespace RhinoSniff
                     device.Open();
                 if (device.MacAddress == null || targetAddress == null || targetMac == null ||
                     gatewayIpAddress == null || gatewayMacAddress == null) return;
-
 
                 ArpPacket fixTarget = new(ArpOperation.Request, targetMac, targetAddress,
                     gatewayMacAddress, gatewayIpAddress);

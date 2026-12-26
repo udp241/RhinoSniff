@@ -1,7 +1,6 @@
 @echo off
 setlocal enabledelayedexpansion
 title RhinoSniff - Build Custom Setup (single file)
-rem Runs from anywhere: jump to repo root (folder above setup\).
 cd /d "%~dp0.."
 
 set "APPPUB=RhinoSniff\bin\Release\net6.0-windows10.0.19041.0\win-x64\publish"

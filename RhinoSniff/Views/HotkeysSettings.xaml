@@ -13,7 +13,6 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Header -->
         <Border Grid.Row="0" Background="{DynamicResource AppBg}" Padding="14,10"
                 BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1">
             <Grid>
@@ -55,7 +54,6 @@
                            Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"
                            Text="Global hotkeys work from any window. Focus a keybind box and press your combo. Press Backspace or Delete to clear. Combos require at least one modifier (Ctrl / Shift / Alt / Win)." />
 
-                <!-- Categories render here -->
                 <StackPanel x:Name="CategoriesHost" />
             </StackPanel>
         </ScrollViewer>

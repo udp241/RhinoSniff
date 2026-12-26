@@ -5,14 +5,11 @@ using Microsoft.Win32;
 
 namespace RhinoSniff.Classes
 {
-
-
     public static class IpForwarding
     {
         private const string TcpipParamsKey = @"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters";
         private const string IPEnableRouter = "IPEnableRouter";
         private const string RemoteAccessService = "RemoteAccess";
-
 
         private static int? _prevIpEnableRouter = null;
         private static ServiceStartMode? _prevRemoteAccessStart = null;
@@ -20,13 +17,11 @@ namespace RhinoSniff.Classes
         private static string _interfaceName = null;
         private static bool _enabled = false;
 
-
         public static bool Enable(string interfaceName)
         {
             if (_enabled) return true;
             try
             {
-
                 using (var key = Registry.LocalMachine.OpenSubKey(TcpipParamsKey, writable: true))
                 {
                     if (key == null) return false;
@@ -35,14 +30,12 @@ namespace RhinoSniff.Classes
                     key.SetValue(IPEnableRouter, 1, RegistryValueKind.DWord);
                 }
 
-
                 if (!string.IsNullOrWhiteSpace(interfaceName))
                 {
                     _interfaceName = interfaceName;
                     RunNetsh($"interface ipv4 set interface \"{interfaceName}\" forwarding=enabled");
                     RunNetsh($"interface ipv6 set interface \"{interfaceName}\" forwarding=enabled");
                 }
-
 
                 try
                 {
@@ -61,8 +54,6 @@ namespace RhinoSniff.Classes
                 }
                 catch
                 {
-
-
                 }
 
                 _enabled = true;
@@ -75,13 +66,11 @@ namespace RhinoSniff.Classes
             }
         }
 
-
         public static void Disable()
         {
             if (!_enabled) return;
             try
             {
-
                 if (!string.IsNullOrWhiteSpace(_interfaceName))
                 {
                     try
@@ -92,7 +81,6 @@ namespace RhinoSniff.Classes
                     catch { }
                 }
 
-
                 if (_prevIpEnableRouter.HasValue)
                 {
                     try
@@ -102,7 +90,6 @@ namespace RhinoSniff.Classes
                     }
                     catch { }
                 }
-
 
                 if (_prevRemoteAccessStart.HasValue)
                 {

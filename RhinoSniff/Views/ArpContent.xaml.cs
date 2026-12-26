@@ -22,8 +22,6 @@ using SharpPcap.Npcap;
 
 namespace RhinoSniff.Views
 {
-
-
     public partial class ArpContent : UserControl
     {
         private readonly MainWindow _mainWindow;
@@ -46,7 +44,6 @@ namespace RhinoSniff.Views
             DeviceGrid.ItemsSource = _devices;
             _devices.ListChanged += (_, _) => UpdatePills();
 
-
             var existing = _mainWindow.GetArpDevices();
             if (existing.SourceLocalAddress != null)
             {
@@ -55,7 +52,6 @@ namespace RhinoSniff.Views
                 GatewayText.Text = _gatewayIp.ToString();
                 GatewayMacText.Text = _gatewayMac != null ? FormatMac(_gatewayMac) : "--:--:--:--:--:--";
                 NullRouteBox.IsChecked = existing.IsNullRouted;
-
 
                 var savedTargets = existing.Targets != null && existing.Targets.Count > 0
                     ? existing.Targets
@@ -383,15 +379,12 @@ namespace RhinoSniff.Views
 
         private void DeviceGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-
-
             _selected = DeviceGrid.SelectedItem as ScannedDevice;
             UpdatePills();
         }
 
         private void DeviceCheckBox_Click(object sender, RoutedEventArgs e)
         {
-
             UpdatePills();
             var checkedCount = _devices.Count(d => d.IsSelected);
             SaveBtn.IsEnabled = checkedCount > 0 && !_mainWindow.IsPoisoningPublic;
@@ -404,7 +397,6 @@ namespace RhinoSniff.Views
             if (_gatewayMac == null) { SetStatus("Gateway MAC not resolved. Refresh to retry."); return; }
 
             var targets = selected.Select(d => new ArpTarget { Ip = d.RawIp, Mac = d.RawMac }).ToList();
-
             var first = targets[0];
 
             _mainWindow.SetArpDevices(new ArpDevice

@@ -20,7 +20,6 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- ═══ HEADER ═══════════════════════════════════════════════════ -->
             <Border Grid.Row="0" Padding="24,18,24,14"
                     BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1">
                 <Grid>
@@ -43,7 +42,6 @@
                 </Grid>
             </Border>
 
-            <!-- ═══ BODY: two option cards ═══════════════════════════════════ -->
             <Grid Grid.Row="1" Margin="24,18,24,18">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -51,7 +49,6 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Highlight -->
                 <Border x:Name="HighlightCard" Grid.Column="0" Padding="16,20"
                         CornerRadius="8" Cursor="Hand"
                         Background="{DynamicResource InputBg}"
@@ -76,7 +73,6 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Discard -->
                 <Border x:Name="DiscardCard" Grid.Column="2" Padding="16,20"
                         CornerRadius="8" Cursor="Hand"
                         Background="{DynamicResource InputBg}"
@@ -102,7 +98,6 @@
                 </Border>
             </Grid>
 
-            <!-- ═══ FOOTER: Remove (left), Cancel + Apply (right) ══════════ -->
             <Border Grid.Row="2" Padding="24,14"
                     BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0">
                 <Grid>

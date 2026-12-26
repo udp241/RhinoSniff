@@ -5,14 +5,11 @@ using System.Linq;
 
 namespace RhinoSniff.Models
 {
-
-
     public class NotifyBindingList<T> : BindingList<T>
     {
         private bool _isSorted;
         private PropertyDescriptor _sortProperty;
         private ListSortDirection _sortDirection;
-
 
         public void NotifyItemChanged(int index)
         {

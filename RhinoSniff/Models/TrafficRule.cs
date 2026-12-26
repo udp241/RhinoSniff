@@ -5,7 +5,6 @@ using Newtonsoft.Json.Converters;
 namespace RhinoSniff.Models
 {
 
-
     [JsonConverter(typeof(StringEnumConverter))]
     public enum TrafficTargetMode
     {
@@ -56,7 +55,6 @@ namespace RhinoSniff.Models
 
         public override string ToString() => IsSingle ? MinPort.ToString() : $"{MinPort}-{MaxPort}";
 
-
         public static PortEntry TryParse(string s)
         {
             if (string.IsNullOrWhiteSpace(s)) return null;
@@ -77,21 +75,17 @@ namespace RhinoSniff.Models
 
     public class TrafficRule
     {
-
         [JsonProperty("Name")]
         public string Name { get; set; } = "";
 
         [JsonProperty("Enabled")]
         public bool Enabled { get; set; } = true;
 
-
         [JsonProperty("TargetMode")]
         public TrafficTargetMode TargetMode { get; set; } = TrafficTargetMode.AllTraffic;
 
-
         [JsonProperty("TargetIPs")]
         public List<string> TargetIPs { get; set; } = new();
-
 
         [JsonProperty("FilterPreset")]
         public FilterPreset FilterPreset { get; set; } = FilterPreset.None;
@@ -102,54 +96,41 @@ namespace RhinoSniff.Models
         [JsonProperty("Direction")]
         public TrafficDirection Direction { get; set; } = TrafficDirection.Both;
 
-
         [JsonProperty("Ports")]
         public List<PortEntry> Ports { get; set; } = new();
-
 
         [JsonProperty("Action")]
         public TrafficAction Action { get; set; } = TrafficAction.Drop;
 
-
         [JsonProperty("Probability")]
         public int Probability { get; set; } = 100;
-
 
         [JsonProperty("BurstEnabled")]
         public bool BurstEnabled { get; set; }
 
-
         [JsonProperty("BurstOnMs")]
         public int BurstOnMs { get; set; } = 500;
-
 
         [JsonProperty("BurstOffMs")]
         public int BurstOffMs { get; set; } = 2000;
 
-
         [JsonProperty("DelayMs")]
         public int DelayMs { get; set; } = 100;
-
 
         [JsonProperty("JitterMs")]
         public int JitterMs { get; set; } = 0;
 
-
         [JsonProperty("RateKbps")]
         public int RateKbps { get; set; } = 1000;
-
 
         [JsonProperty("ReorderPercent")]
         public int ReorderPercent { get; set; } = 50;
 
-
         [JsonProperty("ReorderWindowMs")]
         public int ReorderWindowMs { get; set; } = 100;
 
-
         [JsonProperty("DuplicatePercent")]
         public int DuplicatePercent { get; set; } = 50;
-
 
         [JsonProperty("DuplicateDelayMs")]
         public int DuplicateDelayMs { get; set; } = 0;
@@ -175,11 +156,9 @@ namespace RhinoSniff.Models
             }
         }
 
-
         [JsonIgnore]
         public string PortsDisplay =>
             Ports == null || Ports.Count == 0 ? "All" : string.Join(", ", Ports);
-
 
         [JsonIgnore]
         public string BurstDisplay =>

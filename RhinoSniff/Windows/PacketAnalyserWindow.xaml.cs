@@ -37,7 +37,6 @@ namespace RhinoSniff.Windows
             var udpPacket = packet.Extract<UdpPacket>();
             var ethPacket = packet.Extract<EthernetPacket>();
 
-
             var srcHw = ethPacket?.SourceHardwareAddress?.ToString() ?? "N/A (tunnel)";
             var dstHw = ethPacket?.DestinationHardwareAddress?.ToString() ?? "N/A (tunnel)";
             if (tcpPacket != null)

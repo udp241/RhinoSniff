@@ -12,16 +12,12 @@ using RhinoSniff.Windows;
 
 namespace RhinoSniff.Views
 {
-
-
     public partial class SettingsAppearance : UserControl
     {
         private readonly MainWindow _host;
         private bool _loaded;
 
-
         private const string DefaultAccentHex = "#00897B";
-
 
         private System.Collections.Generic.List<System.Windows.Controls.Button> _swatchButtons;
 
@@ -40,18 +36,15 @@ namespace RhinoSniff.Views
         {
             UpdateThemeButtons(Globals.Settings.DarkMode);
 
-
             _swatchButtons = new System.Collections.Generic.List<System.Windows.Controls.Button>
             {
                 SwatchCyan, SwatchBlue, SwatchPurple, SwatchPink, SwatchRed,
                 SwatchOrange, SwatchYellow, SwatchGreen, SwatchTeal
             };
 
-
             var saved = Globals.Settings.AccentColorHex ?? DefaultAccentHex;
             UpdateSelectedSwatch(saved);
             UpdateBackgroundLabel();
-
 
             try
             {
@@ -107,7 +100,6 @@ namespace RhinoSniff.Views
             catch { }
         }
 
-
         private void ThemeDarkButton_Click(object sender, RoutedEventArgs e)
         {
             Globals.Settings.DarkMode = true;
@@ -136,21 +128,18 @@ namespace RhinoSniff.Views
                     var isSel = string.Equals(tagHex.TrimStart('#'), (hex ?? "").TrimStart('#'),
                                               System.StringComparison.OrdinalIgnoreCase);
 
-
                     btn.BorderBrush = isSel
                         ? (System.Windows.Media.Brush)Application.Current.Resources["AccentTealDark"]
                         : (System.Windows.Media.Brush)Application.Current.Resources["CardBorder"];
                     btn.BorderThickness = new Thickness(isSel ? 2 : 1);
-
 
                     var checkIcon = FindSwatchCheck(btn);
                     if (checkIcon != null)
                         checkIcon.Visibility = isSel ? Visibility.Visible : Visibility.Collapsed;
                 }
             }
-            catch {  }
+            catch { }
         }
-
 
         private static MaterialDesignThemes.Wpf.PackIcon FindSwatchCheck(System.Windows.Controls.Button btn)
         {
@@ -173,33 +162,26 @@ namespace RhinoSniff.Views
             _ = ApplyAccentHexAsync(hex);
         }
 
-
         private async System.Threading.Tasks.Task ApplyAccentHexAsync(string hex)
         {
             if (string.IsNullOrWhiteSpace(hex)) return;
             if (!hex.StartsWith("#")) hex = "#" + hex;
             try
             {
-
                 _ = (Color)ColorConverter.ConvertFromString(hex);
                 Globals.Settings.AccentColorHex = hex;
-
-
                 Globals.Settings.HexColor = hex;
                 ThemeManager.ApplyAccent(hex);
                 UpdateSelectedSwatch(hex);
-
-
                 await Persist();
             }
-            catch {  }
+            catch { }
         }
 
         private void AccentResetButton_Click(object sender, RoutedEventArgs e)
         {
             _ = ApplyAccentHexAsync(DefaultAccentHex);
         }
-
 
         private async void PickImageButton_Click(object sender, RoutedEventArgs e)
         {
@@ -232,14 +214,12 @@ namespace RhinoSniff.Views
                         return;
                     }
                 }
-                catch {  }
-
+                catch { }
 
                 var dir = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                     "RhinoSniff", "Backgrounds");
                 Directory.CreateDirectory(dir);
-
 
                 TryDeleteManagedBackground(Globals.Settings.Background);
 
@@ -271,7 +251,6 @@ namespace RhinoSniff.Views
             catch (Exception ex) { _ = ex.AutoDumpExceptionAsync(); }
         }
 
-
         private static void TryDeleteManagedBackground(string path)
         {
             try
@@ -284,12 +263,11 @@ namespace RhinoSniff.Views
                 if (!full.StartsWith(managedDir, StringComparison.OrdinalIgnoreCase)) return;
                 if (File.Exists(full)) File.Delete(full);
             }
-            catch {  }
+            catch { }
         }
 
         private void ResetAppearanceButton_Click(object sender, RoutedEventArgs e)
         {
-
             Globals.Settings.DarkMode = true;
             ThemeManager.ApplyTheme(true);
             UpdateThemeButtons(true);

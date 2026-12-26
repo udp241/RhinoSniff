@@ -4,7 +4,6 @@ using MaterialDesignThemes.Wpf;
 
 namespace RhinoSniff.Models;
 
-
 public enum Platform { Unknown, Psn, Xbox }
 
 public class CaptureGrid : INotifyPropertyChanged
@@ -140,8 +139,6 @@ public class CaptureGrid : INotifyPropertyChanged
     }
 
     private double packetsBarWidth;
-
-
     public double PacketsBarWidth
     {
         get => packetsBarWidth;
@@ -149,8 +146,6 @@ public class CaptureGrid : INotifyPropertyChanged
     }
 
     private bool geoFailed;
-
-
     public bool GeoFailed
     {
         get => geoFailed;
@@ -158,8 +153,6 @@ public class CaptureGrid : INotifyPropertyChanged
     }
 
     private bool ispDimmed;
-
-
     public bool IspDimmed
     {
         get => ispDimmed;
@@ -167,8 +160,6 @@ public class CaptureGrid : INotifyPropertyChanged
     }
 
     private Platform platform;
-
-
     public Platform Platform
     {
         get => platform;

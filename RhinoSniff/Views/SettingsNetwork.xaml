@@ -9,7 +9,6 @@
              Background="{DynamicResource AppBg}">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="18,14">
         <StackPanel>
-            <!-- Header -->
             <Grid Margin="0,0,0,14">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -25,7 +24,6 @@
                            VerticalAlignment="Center" />
             </Grid>
 
-            <!-- Adapter card -->
             <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
                     BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,0,12">
                 <Grid>
@@ -34,14 +32,12 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <!-- Icon tile -->
                     <Border Grid.Column="0" Background="{DynamicResource AccentTealDark}"
                             CornerRadius="8" Width="40" Height="40">
                         <materialDesign:PackIcon Kind="Wifi" Width="22" Height="22"
                                                  Foreground="{DynamicResource TextOnAccent}"
                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
-                    <!-- Name + UP pill -->
                     <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
                         <TextBlock x:Name="AdapterNameText" Text="—" FontSize="13" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimary}" />
@@ -58,7 +54,6 @@
                             </Border>
                         </StackPanel>
                     </StackPanel>
-                    <!-- IP badge -->
                     <Border Grid.Column="2" Background="{DynamicResource InputBg}"
                             BorderBrush="{DynamicResource InputBorder}" BorderThickness="1"
                             CornerRadius="4" Padding="8,4" VerticalAlignment="Center">
@@ -69,7 +64,6 @@
                 </Grid>
             </Border>
 
-            <!-- Toggle: Auto-detect interfaces -->
             <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
                     BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,10">
                 <Grid>
@@ -89,7 +83,6 @@
                 </Grid>
             </Border>
 
-            <!-- Toggle: Show inactive interfaces -->
             <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
                     BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,10">
                 <Grid>
@@ -109,7 +102,6 @@
                 </Grid>
             </Border>
 
-            <!-- Toggle: Network Inspect Mode -->
             <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
                     BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,10">
                 <Grid>
@@ -129,7 +121,6 @@
                 </Grid>
             </Border>
 
-            <!-- Toggle: Disable Remote Network Warning -->
             <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
                     BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,10">
                 <Grid>

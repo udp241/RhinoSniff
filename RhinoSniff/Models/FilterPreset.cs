@@ -6,19 +6,15 @@
         TCP,
         UDP,
 
-
         PSNParty,
         XboxPartyBETA,
         Discord,
-
 
         Fortnite,
         ApexLegends,
         PUBG,
 
-
         CallOfDuty,
-
 
         Valorant,
         RainbowSixSiege,
@@ -28,7 +24,6 @@
         Halo,
         Destiny,
 
-
         GTAOnline,
         RDR2Online,
         Rust,
@@ -36,27 +31,21 @@
         DayZ,
         Minecraft,
 
-
         RocketLeague,
         FIFA,
         NBA2K,
-
-
+        
         DeadByDaylight,
         SeaOfThieves,
         RecRoom,
 
-
         Tekken,
         MortalKombat,
-
 
         uTorrent,
         GenericTorrentClient,
 
-
         GTAVConsole,
-
 
         Custom
     }

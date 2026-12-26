@@ -12,7 +12,6 @@
             <TextBlock Text="Performance" FontSize="15" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,14" />
 
-            <!-- Max packets in memory -->
             <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
                     BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,0,12">
                 <StackPanel>
@@ -55,7 +54,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- Capture buffer size -->
             <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
                     BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,0,12">
                 <StackPanel>

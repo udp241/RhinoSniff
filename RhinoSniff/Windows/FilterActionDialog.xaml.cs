@@ -7,8 +7,6 @@ using RhinoSniff.Models;
 
 namespace RhinoSniff.Windows
 {
-
-
     public partial class FilterActionDialog : UserControl
     {
         private FilterAction _selected;
@@ -44,7 +42,6 @@ namespace RhinoSniff.Windows
 
         private void UpdateSelectionVisual()
         {
-
 
             if (_selected == FilterAction.Highlight)
             {

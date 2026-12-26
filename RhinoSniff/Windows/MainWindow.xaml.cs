@@ -117,7 +117,6 @@ public partial class MainWindow : Window
     public static readonly RoutedUICommand TcpProbeCommand =
         new("Probe", "TcpProbeCommand", typeof(MainWindow));
 
-
     public static readonly RoutedUICommand PacketTestCommand =
         new("Packet Test", "PacketTestCommand", typeof(MainWindow));
 
@@ -205,20 +204,16 @@ public partial class MainWindow : Window
 
     private bool statisticsUiNeedsUpdate;
 
-
     private readonly List<RawCapture> pcapBuffer = new();
     private readonly object pcapLock = new();
-
 
     private readonly System.Collections.Concurrent.BlockingCollection<byte[]> _fwdQueue =
         new(new System.Collections.Concurrent.ConcurrentQueue<byte[]>(), 4096);
     private Thread _fwdWorkerThread;
     private volatile bool _fwdWorkerStop;
 
-
     private int bandwidthPacketCount;
     private DateTime bandwidthLastReset = DateTime.UtcNow;
-
 
     private readonly ConcurrentDictionary<string, TrafficCounter> trafficCounters = new();
     private readonly DispatcherTimer trafficUpdateTimer = new();
@@ -231,8 +226,6 @@ public partial class MainWindow : Window
             Classes.ThemeManager.StampWindowBorder(this);
             Classes.ThemeManager.HookBorderAutoHeal(this);
             Classes.BreathingBorderManager.Register(this);
-
-
             Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded,
                 new Action(() => Classes.ThemeManager.StampWindowBorder(this)));
 
@@ -273,7 +266,6 @@ public partial class MainWindow : Window
             CommandBindings.Add(new CommandBinding(MoveToGamesCommand, MoveToGamesEvent));
             CommandBindings.Add(new CommandBinding(AnalyseCommand, AnalyseMenuItemEvent));
 
-
             if (!Globals.Settings.ShowOtherInfoTab)
                 AllTrafficTab.Visibility = Visibility.Collapsed;
             CommandBindings.Add(new CommandBinding(LabelCommand, AddToLabelsMenuItemEvent));
@@ -282,18 +274,15 @@ public partial class MainWindow : Window
             CommandBindings.Add(new CommandBinding(ExportPcapCommand, ExportPcapMenuItemEvent));
             CommandBindings.Add(new CommandBinding(WhoisAllCommand, WhoisAllMenuItemEvent));
 
-
             CommandBindings.Add(new CommandBinding(PacketTestCommand, PacketTestMenuItemEvent));
             CommandBindings.Add(new CommandBinding(PortScanCommand, PortScanMenuItemEvent));
             CommandBindings.Add(new CommandBinding(GeoIpLookupCommand, GeoIpLookupMenuItemEvent));
             CommandBindings.Add(new CommandBinding(HideIspCommand, HideIspMenuItemEvent));
 
-
             _hotkeys = new RhinoSniff.Classes.GlobalHotkeyManager();
             _hotkeys.HotkeyFired += action => Dispatcher.BeginInvoke(new Action(() => FireHotkeyAction(action)));
             Loaded += MainWindow_Loaded_Phase5;
             Closed += MainWindow_Closed_Phase5;
-
 
             _ = RhinoSniff.Classes.IpStorageManager.LoadAsync();
         }
@@ -363,11 +352,8 @@ public partial class MainWindow : Window
         if (GeoIpHost.Content is RhinoSniff.Views.GeoIpLookup gi) gi.PrefillIpAndLookup(ip);
     }
 
-
     private void MainDataGrid_ContextMenuOpening(object sender, ContextMenuEventArgs e)
     {
-
-
         if (AnalyseMenuItem != null)
             AnalyseMenuItem.IsEnabled = Globals.Settings.PacketAnalyser;
         if (AddToLabelsMenuItem != null)
@@ -393,11 +379,9 @@ public partial class MainWindow : Window
         var isp = dgObj.Isp;
         if (string.IsNullOrWhiteSpace(isp) || isp == "Failed" || isp == "N/A" || isp == "---") return;
 
-
         var list = Globals.Settings.IspFilters ??= new List<string>();
         if (!list.Any(h => string.Equals(h, isp, StringComparison.OrdinalIgnoreCase)))
             list.Add(isp);
-
 
         for (int i = dataSource.Count - 1; i >= 0; i--)
         {
@@ -422,23 +406,18 @@ public partial class MainWindow : Window
         {
             if (ipAddresses == null) return;
 
-
             dgObject.FirstSeen = DateTime.Now.ToString("HH:mm:ss");
             dgObject.LastSeenTime = DateTime.Now;
             dgObject.LastSeenText = "now";
 
-
             dgObject.PacketType = ClassifyPacketType(dgObject.Port, dgObject.Protocol);
 
-
             dgObject.Platform = ClassifyPlatform(dgObject.Port, null);
-
 
             if (!ipAddresses.Contains(dgObject.IpAddress))
             {
                 ipAddresses.Add(dgObject.IpAddress);
                 dataSource.Add(dgObject);
-
 
                 var cap = Globals.Settings.MaxPacketsInMemory;
                 if (cap > 0 && dataSource.Count > cap)
@@ -446,14 +425,12 @@ public partial class MainWindow : Window
                     try
                     {
                         var toPrune = dataSource.Count - cap;
-
                         var oldest = dataSource
                             .Select((row, idx) => new { row, idx })
                             .OrderBy(x => x.row.LastSeenTime)
                             .Take(toPrune)
                             .Select(x => new { x.row, x.idx })
                             .ToList();
-
                         foreach (var victim in oldest.OrderByDescending(x => x.idx))
                         {
                             try
@@ -461,7 +438,6 @@ public partial class MainWindow : Window
                                 var ip = victim.row.IpAddress;
                                 dataSource.RemoveAt(victim.idx);
                                 if (ip != null) ipAddresses.Remove(ip);
-
                                 for (int i = gamesDataSource.Count - 1; i >= 0; i--)
                                 {
                                     if (gamesDataSource[i].IpAddress?.Equals(ip) == true)
@@ -471,15 +447,14 @@ public partial class MainWindow : Window
                                     }
                                 }
                             }
-                            catch {  }
+                            catch { }
                         }
                     }
-                    catch {  }
+                    catch { }
                 }
             }
             else
             {
-
                 for (int i = 0; i < dataSource.Count; i++)
                 {
                     if (dataSource[i].IpAddress?.Equals(dgObject.IpAddress) == true)
@@ -494,17 +469,15 @@ public partial class MainWindow : Window
                 }
             }
 
-
             if (matchedGameFilter)
             {
                 if (!gamesDataSource.Any(x => x.IpAddress?.Equals(dgObject.IpAddress) == true))
                     gamesDataSource.Add(dgObject);
             }
 
-
             if (Globals.Settings.SoundAlerts)
             {
-                try { SystemSounds.Asterisk.Play(); } catch {  }
+                try { SystemSounds.Asterisk.Play(); } catch { }
             }
         }
         catch (Exception e)
@@ -522,8 +495,6 @@ public partial class MainWindow : Window
             await Dispatcher.InvokeAsync(() =>
             {
                 var openDev = GetCurrentCaptureDevice() as NpcapDevice;
-
-
                 var weOpened = false;
                 try
                 {
@@ -574,7 +545,6 @@ public partial class MainWindow : Window
             {
                 sourceLocalAddress = arpDevices.SourceLocalAddress;
                 sourcePhysicalAddress = arpDevices.SourcePhysicalAddress;
-
                 targets = arpDevices.Targets != null
                     ? new List<RhinoSniff.Models.ArpTarget>(arpDevices.Targets)
                     : new List<RhinoSniff.Models.ArpTarget>();
@@ -583,12 +553,10 @@ public partial class MainWindow : Window
             while (!arpThreadStop && device != null)
             {
 
-
                 await Task.Delay(200);
                 NpcapDevice currDevice = null;
                 await Dispatcher.InvokeAsync(() => { currDevice = (NpcapDevice)GetCurrentCaptureDevice(); });
                 if (currDevice == null) continue;
-
 
                 foreach (var t in targets)
                 {
@@ -600,7 +568,6 @@ public partial class MainWindow : Window
                     }
                     catch (Exception innerEx)
                     {
-
                         await innerEx.AutoDumpExceptionAsync();
                     }
                 }
@@ -673,7 +640,6 @@ public partial class MainWindow : Window
         gamesDataSource.Clear();
         partyDataSource.Clear();
 
-
         Interlocked.Exchange(ref totalPacketsSeen, 0);
         Interlocked.Exchange(ref totalBytesSeen, 0);
         Interlocked.Exchange(ref tcpCount, 0);
@@ -689,7 +655,6 @@ public partial class MainWindow : Window
     private void MoveToGamesEvent(object sender, ExecutedRoutedEventArgs e)
     {
         if (MainDataGrid.SelectedItem is not CaptureGrid selected) return;
-
 
         var exists = false;
         foreach (CaptureGrid item in gamesDataSource)
@@ -723,7 +688,6 @@ public partial class MainWindow : Window
 
     private void MainDataGrid_MouseDown(object sender, MouseButtonEventArgs e)
     {
-
         var hit = System.Windows.Media.VisualTreeHelper.HitTest(MainDataGrid, e.GetPosition(MainDataGrid));
         if (hit?.VisualHit != null)
         {
@@ -742,7 +706,6 @@ public partial class MainWindow : Window
         return null;
     }
 
-
     private long totalPacketsSeen;
     private long totalBytesSeen;
     private long tcpCount;
@@ -760,10 +723,7 @@ public partial class MainWindow : Window
 
     private void FilterSource_Click(object sender, RoutedEventArgs e)
     {
-
-
         if (sender is not ToggleButton clicked) return;
-
 
         var newFilter = clicked.Name switch
         {
@@ -774,7 +734,6 @@ public partial class MainWindow : Window
 
         _platformFilter = newFilter;
 
-
         FilterSourcePacket.IsChecked = newFilter == RhinoSniff.Models.Platform.Unknown;
         FilterSourcePsn.IsChecked    = newFilter == RhinoSniff.Models.Platform.Psn;
         FilterSourceXbox.IsChecked   = newFilter == RhinoSniff.Models.Platform.Xbox;
@@ -783,18 +742,15 @@ public partial class MainWindow : Window
         UpdateStatusBar();
     }
 
-
     private void SwitchTab(int index)
     {
         if (MainDataGrid == null) return;
         activeTab = index;
 
-
         AllTrafficTab.IsChecked = index == 0;
         FilteredTrafficTab.IsChecked = index == 1;
         StyleTabPill(AllTrafficTab, index == 0);
         StyleTabPill(FilteredTrafficTab, index == 1);
-
 
         if (FilteredSubToggles != null)
             FilteredSubToggles.Visibility = index == 1 ? Visibility.Visible : Visibility.Collapsed;
@@ -826,7 +782,6 @@ public partial class MainWindow : Window
             : (System.Windows.Media.Brush)Application.Current.FindResource("CardBorder");
     }
 
-
     private void UpdateEmptyStateOverlay()
     {
         if (FilteredEmptyOverlay == null) return;
@@ -843,7 +798,6 @@ public partial class MainWindow : Window
     }
 
     private string _lastSearchQuery = "";
-
 
     private RhinoSniff.Models.Platform _platformFilter = RhinoSniff.Models.Platform.Unknown;
 
@@ -921,8 +875,6 @@ public partial class MainWindow : Window
     {
         try
         {
-
-
             if (AllTrafficTabText != null) AllTrafficTabText.Text = "All Traffic";
             if (FilteredTrafficTabText != null) FilteredTrafficTabText.Text = "Filtered Traffic";
 
@@ -957,7 +909,6 @@ public partial class MainWindow : Window
                 : bytes < 1048576 ? $"{bytes / 1024.0:F1} KB"
                 : $"{bytes / 1048576.0:F2} MB";
 
-
             int tcpRows = 0, udpRows = 0, bothRows = 0;
             for (int i = 0; i < dataSource.Count; i++)
             {
@@ -971,7 +922,6 @@ public partial class MainWindow : Window
             StatsUdpCount.Text = $"UDP {udpRows}";
             StatsBothCount.Text = $"BOTH {bothRows}";
 
-
             StatusCapturedPackets.Text = $"Captured Packets: {Interlocked.Read(ref totalPacketsSeen):N0}";
         }
         catch { }
@@ -979,14 +929,10 @@ public partial class MainWindow : Window
 
     private void DataSource_AddingNew(object sender, AddingNewEventArgs e)
     {
-
-
     }
 
     private async void DataSource_ListChanged(object sender, ListChangedEventArgs e)
     {
-
-
         if (e.ListChangedType == ListChangedType.ItemAdded ||
             e.ListChangedType == ListChangedType.Reset ||
             e.ListChangedType == ListChangedType.ItemDeleted)
@@ -1016,7 +962,6 @@ public partial class MainWindow : Window
             var isGeolocationEnabled = Globals.Settings.Geolocate;
             var flag = Globals.Settings.ShowFlags;
             if (!isGeolocationEnabled) return;
-
 
             if (sender is not NotifyBindingList<CaptureGrid> sourceList) return;
             if (e.NewIndex >= sourceList.Count) return;
@@ -1049,10 +994,8 @@ public partial class MainWindow : Window
                 if (resp.IsProxy || resp.IsHosting || resp.IsHotspot)
                     gridObject.DDoSProtected = PackIconKind.LockOutline;
 
-
                 if (gridObject.Platform == RhinoSniff.Models.Platform.Unknown)
                     gridObject.Platform = ClassifyPlatform(gridObject.Port, gridObject.Isp);
-
 
                 var ispRules = Globals.Settings.IspFilters;
                 if (ispRules != null && ispRules.Count > 0 && !string.IsNullOrEmpty(gridObject.Isp))
@@ -1071,7 +1014,6 @@ public partial class MainWindow : Window
                                 var idx = sourceList.IndexOf(gridObject);
                                 if (idx >= 0) sourceList.RemoveAt(idx);
 
-
                                 if (sourceList == dataSource)
                                 {
                                     var gIdx = gamesDataSource.IndexOf(gridObject);
@@ -1085,7 +1027,6 @@ public partial class MainWindow : Window
                             });
                             return;
                         }
-
                         gridObject.IspDimmed = true;
                     }
                     else
@@ -1093,7 +1034,6 @@ public partial class MainWindow : Window
                         gridObject.IspDimmed = false;
                     }
                 }
-
 
                 if (string.IsNullOrEmpty(gridObject.Label))
                 {
@@ -1107,7 +1047,6 @@ public partial class MainWindow : Window
                                            (activeFilters != null && activeFilters.Contains(FilterPreset.PSNParty));
                         var hasXboxFilter = singleFilter == FilterPreset.XboxPartyBETA ||
                                             (activeFilters != null && activeFilters.Contains(FilterPreset.XboxPartyBETA));
-
 
                         var hasGameFilters = (singleFilter != FilterPreset.None &&
                                               singleFilter != FilterPreset.PSNParty &&
@@ -1123,7 +1062,6 @@ public partial class MainWindow : Window
                             gridObject.Label = "CLOUD/RELAY SERVER";
                     }
                 }
-
 
             });
         }
@@ -1155,8 +1093,6 @@ public partial class MainWindow : Window
 
     private void Device_OnPacketArrival(object sender, CaptureEventArgs e)
     {
-
-
         if (isPoisoning && !arpDevices.IsNullRouted)
         {
             try
@@ -1166,13 +1102,11 @@ public partial class MainWindow : Window
                 var ethPkt = pkt?.Extract<EthernetPacket>();
                 if (ethPkt != null && dev != null && dev.MacAddress != null)
                 {
-
                     if (ethPkt.Type == EthernetType.IPv4)
                     {
                         var srcMacBytes = ethPkt.SourceHardwareAddress?.GetAddressBytes();
                         var dstMacBytes = ethPkt.DestinationHardwareAddress?.GetAddressBytes();
                         var ourMacBytes = dev.MacAddress.GetAddressBytes();
-
 
                         if (dstMacBytes != null && srcMacBytes != null &&
                             MacEquals(dstMacBytes, ourMacBytes) && !MacEquals(srcMacBytes, ourMacBytes))
@@ -1185,13 +1119,11 @@ public partial class MainWindow : Window
                             if (targets != null && targets.Count > 0 && gatewayMac != null)
                             {
 
-
                                 var ip = pkt.Extract<IPPacket>();
                                 if (ip != null)
                                 {
                                     var srcIp = ip.SourceAddress;
                                     var dstIp = ip.DestinationAddress;
-
 
                                     var srcTarget = targets.FirstOrDefault(t =>
                                         t?.Ip != null && t.Ip.Equals(srcIp));
@@ -1203,8 +1135,6 @@ public partial class MainWindow : Window
                                     }
                                     else
                                     {
-
-
                                         var dstTarget = targets.FirstOrDefault(t =>
                                             t?.Ip != null && t.Ip.Equals(dstIp));
                                         if (dstTarget?.Mac != null)
@@ -1215,8 +1145,6 @@ public partial class MainWindow : Window
                                         }
                                         else
                                         {
-
-
                                         }
                                     }
                                 }
@@ -1225,7 +1153,7 @@ public partial class MainWindow : Window
                     }
                 }
             }
-            catch {  }
+            catch { }
         }
         var now = DateTime.Now;
         var interval = now - lastStatisticsOutput;
@@ -1241,12 +1169,10 @@ public partial class MainWindow : Window
             packetQueue.Add(e.Packet);
         }
 
-
         lock (pcapLock)
         {
             pcapBuffer.Add(e.Packet);
         }
-
 
         Interlocked.Increment(ref bandwidthPacketCount);
     }
@@ -1338,7 +1264,6 @@ public partial class MainWindow : Window
         return captureDevice;
     }
 
-
     private void OpenDeviceTunnelAware(ICaptureDevice dev)
     {
         if (dev == null) return;
@@ -1350,7 +1275,6 @@ public partial class MainWindow : Window
         }
         catch
         {
-
             dev.Open();
         }
     }
@@ -1414,12 +1338,10 @@ public partial class MainWindow : Window
         {
             CloseSideView.IsEnabled = false;
 
-
             if (currentView is RhinoSniff.Views.Arp arpPage)
             {
                 arpPage.CancelScan();
             }
-
 
             await Globals.Container.GetInstance<IServerSettings>().UpdateSettingsAsync();
 
@@ -1522,7 +1444,6 @@ public partial class MainWindow : Window
         {
             var rpc = Globals.Container.GetInstance<IDiscordPresenceService>();
             rpc.Initialize();
-
         }
 
         if (!Globals.Settings.HardwareAccel)
@@ -1532,7 +1453,6 @@ public partial class MainWindow : Window
         if (!Globals.Settings.EnableLabels)
             AddToLabelsMenuItem.IsEnabled = false;
         if (Globals.Settings.TopMost) Topmost = true;
-
 
         if (Globals.Settings.SidebarCollapsed) ApplySidebarCollapsed(true);
         if (Globals.Settings.ColorType != ColorType.Default)
@@ -1565,7 +1485,6 @@ public partial class MainWindow : Window
         MaxBottom.IsEnabled = true;
         if (!Globals.Settings.AutoShowPanel) TogglePanel();
 
-
         trafficUpdateTimer.Interval = TimeSpan.FromMilliseconds(250);
         trafficUpdateTimer.Tick += TrafficUpdateTimer_Tick;
 
@@ -1584,11 +1503,9 @@ public partial class MainWindow : Window
     private RhinoSniff.Windows.TrafficRuleWizard _activeTcWizard;
     private Action<RhinoSniff.Models.TrafficRule> _tcWizardCallback;
 
-
     public void ShowTrafficRuleWizard(RhinoSniff.Models.TrafficRule editRule,
         Action<RhinoSniff.Models.TrafficRule> onComplete)
     {
-
         CloseTcWizard(null);
 
         _tcWizardCallback = onComplete;
@@ -1606,7 +1523,6 @@ public partial class MainWindow : Window
 
     private void TcModalBackdrop_MouseDown(object sender, MouseButtonEventArgs e)
     {
-
         CloseTcWizard(null);
     }
 
@@ -1625,10 +1541,8 @@ public partial class MainWindow : Window
         try { cb?.Invoke(result); } catch { }
     }
 
-
     private RhinoSniff.Windows.CreateFilterWizard _activeFilterWizard;
     private Action<RhinoSniff.Models.UserFilter> _filterWizardCallback;
-
 
     public void ShowCreateFilterWizard(RhinoSniff.Models.UserFilter editExisting,
         Action<RhinoSniff.Models.UserFilter> onComplete)
@@ -1653,7 +1567,6 @@ public partial class MainWindow : Window
 
     private void FilterModalBackdrop_MouseDown(object sender, MouseButtonEventArgs e)
     {
-
         if (_activeFilterWizard != null) CloseFilterWizard(null);
         else if (_activeFilterDialog != null) CloseFilterActionDialog(null);
     }
@@ -1666,7 +1579,6 @@ public partial class MainWindow : Window
             _activeFilterWizard.Cancelled -= FilterWizard_Cancelled;
             _activeFilterWizard = null;
         }
-
         if (_activeFilterDialog == null)
         {
             FilterModalHost.Content = null;
@@ -1678,10 +1590,8 @@ public partial class MainWindow : Window
         try { cb?.Invoke(result); } catch { }
     }
 
-
     private RhinoSniff.Windows.FilterActionDialog _activeFilterDialog;
     private Action<object> _filterDialogCallback;
-
 
     public void ShowFilterActionDialog(string title, bool isActive,
         RhinoSniff.Models.FilterAction currentAction, Action<object> onComplete)
@@ -1712,7 +1622,6 @@ public partial class MainWindow : Window
             _activeFilterDialog.Cancelled -= FilterDialog_Cancelled;
             _activeFilterDialog = null;
         }
-
         if (_activeFilterWizard == null)
         {
             FilterModalHost.Content = null;
@@ -1723,7 +1632,6 @@ public partial class MainWindow : Window
         _filterDialogCallback = null;
         try { cb?.Invoke(result); } catch { }
     }
-
 
     public void SetTrafficControlRunningIndicator(bool running)
     {
@@ -1736,13 +1644,11 @@ public partial class MainWindow : Window
             NavTcRunningDot.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
     }
 
-
     private bool LoadBackground(string path)
     {
         try
         {
             if (string.IsNullOrWhiteSpace(path) || path == "None") return false;
-
 
             var fullPath = Path.GetFullPath(path);
             if (!File.Exists(fullPath)) return false;
@@ -1782,7 +1688,6 @@ public partial class MainWindow : Window
 
     private void SetPanelTransparency(bool transparent)
     {
-
 
         if (transparent)
         {
@@ -1829,7 +1734,6 @@ public partial class MainWindow : Window
     private void MainWindow_StateChanged(object sender, EventArgs e)
     {
         MaxIcon.Kind = WindowState == WindowState.Maximized ? PackIconKind.WindowRestore : PackIconKind.WindowMaximize;
-
     }
 
     private async void NetworkAdapterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -1842,22 +1746,18 @@ public partial class MainWindow : Window
         Globals.Settings.InterfaceName = adapter.Name;
         await Globals.Container.GetInstance<IServerSettings>().UpdateSettingsAsync();
 
-
         SidebarAdapterText.Text = selected;
     }
-
 
     private async void OpenSidePanel(Page content, string title)
     {
         try
         {
-
             if (Dimmer.Visibility == Visibility.Visible && settingsView)
             {
                 ChangeSideView(content, title);
                 return;
             }
-
 
             settingsView = false;
             TogglePanel(true);
@@ -1916,7 +1816,6 @@ public partial class MainWindow : Window
     public void SetAllTrafficTabVisibility(bool show)
     {
         AllTrafficTab.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-
         if (!show && activeTab == 0) SwitchTab(1);
     }
 
@@ -1925,7 +1824,6 @@ public partial class MainWindow : Window
     public void SetArpDevices(ArpDevice devices)
     {
         arpDevices = devices;
-
         Dispatcher.Invoke(() =>
         {
             ArpToggleButton.Visibility = Visibility.Visible;
@@ -1954,7 +1852,6 @@ public partial class MainWindow : Window
         }
     }
 
-
     public void SyncArpToolbarState()
     {
         Dispatcher.Invoke(() =>
@@ -1978,8 +1875,6 @@ public partial class MainWindow : Window
 
     public bool StartArpPoisoning()
     {
-
-
         if (arpDevices.SourceLocalAddress == null || arpDevices.SourcePhysicalAddress == null)
             return false;
 
@@ -2012,8 +1907,6 @@ public partial class MainWindow : Window
             {
                 device = GetCurrentCaptureDevice();
                 OpenDeviceTunnelAware(device);
-
-
                 device.OnPacketArrival += Device_OnPacketArrival;
                 device.StartCapture();
                 arpOpenedDevice = true;
@@ -2037,7 +1930,6 @@ public partial class MainWindow : Window
             };
             arpThread.Start();
         }
-
 
         if (_fwdWorkerThread == null || !_fwdWorkerThread.IsAlive)
         {
@@ -2081,18 +1973,15 @@ public partial class MainWindow : Window
         isPoisoning = false;
         arpThreadStop = true;
         _fwdWorkerStop = true;
-
         while (_fwdQueue.TryTake(out _, 0)) { }
         if (arpThread != null && arpThread.IsAlive)
         {
-
             var threadToJoin = arpThread;
             _ = Task.Run(() =>
             {
                 try { threadToJoin.Join(2000); } catch { }
             });
         }
-
 
         var snapshotTargets = arpDevices.Targets?.ToList();
         var snapshotSourceIp = arpDevices.SourceLocalAddress;
@@ -2119,7 +2008,6 @@ public partial class MainWindow : Window
             }
             catch { }
         });
-
 
         if (arpOpenedDevice && !IsSniffing)
         {
@@ -2195,7 +2083,6 @@ public partial class MainWindow : Window
         {
             if (ArpHost.Content is not RhinoSniff.Views.ArpContent)
             {
-
                 if (NetworkAdapterComboBox.SelectedItem == null)
                 {
                     ShowNotification(NotificationType.Info, "Please select a network adapter first.");
@@ -2284,7 +2171,6 @@ public partial class MainWindow : Window
         }
         else SettingsHost.Visibility = Visibility.Collapsed;
 
-
         if (target == ContentView.TrafficControl)
         {
             if (TrafficControlHost.Content is not RhinoSniff.Views.TrafficControl)
@@ -2298,7 +2184,6 @@ public partial class MainWindow : Window
 
     private void UpdateSidebarActiveState(ContentView target)
     {
-
 
         void SetFg(Control c, bool isActive)
         {
@@ -2380,13 +2265,10 @@ public partial class MainWindow : Window
         ShowSettings();
     }
 
-
     private static RhinoSniff.Models.Platform ClassifyPlatform(ushort port, string isp)
     {
-
         if (port == 3074) return RhinoSniff.Models.Platform.Xbox;
         if (port is 3478 or 3479 or 3480 or 3658 or 3659) return RhinoSniff.Models.Platform.Psn;
-
 
         if (!string.IsNullOrEmpty(isp))
         {
@@ -2401,7 +2283,6 @@ public partial class MainWindow : Window
         }
         return RhinoSniff.Models.Platform.Unknown;
     }
-
 
     private static string ClassifyPacketType(ushort port, string protocol)
     {
@@ -2426,7 +2307,6 @@ public partial class MainWindow : Window
             _ => protocol?.ToUpperInvariant() == "UDP" ? "UDP Traffic" : "TCP Traffic"
         };
     }
-
 
     private static bool PassesMultiFilter(ushort destPort, List<FilterPreset> filters)
     {
@@ -2460,7 +2340,6 @@ public partial class MainWindow : Window
                 case FilterPreset.MortalKombat when destPort == 3074: return true;
                 case FilterPreset.Discord when (destPort >= 3478 && destPort <= 3480) || (destPort >= 19000 && destPort <= 19999): return true;
                 case FilterPreset.GTAVConsole when destPort == 3074 || destPort == 6672 || (destPort >= 61455 && destPort <= 61458): return true;
-
                 case FilterPreset.PSNParty:
                 case FilterPreset.XboxPartyBETA:
                 case FilterPreset.RocketLeague:
@@ -2469,7 +2348,6 @@ public partial class MainWindow : Window
                     break;
                 case FilterPreset.Custom:
                 {
-
                     var customs = Globals.Settings.CustomFilters;
                     if (customs == null) break;
                     foreach (var cf in customs.ToArray())
@@ -2482,7 +2360,6 @@ public partial class MainWindow : Window
         }
         return false;
     }
-
 
     private static bool PacketMatchesFilter(FilterPreset preset, ushort destPort, UdpPacket udpPacket)
     {
@@ -2549,7 +2426,6 @@ public partial class MainWindow : Window
         }
     }
 
-
     private static bool ShouldDiscardPacket(ProtocolType protocol, ushort destPort, UdpPacket udpPacket)
     {
         var active = Globals.Settings.ActiveGameFilters;
@@ -2586,7 +2462,6 @@ public partial class MainWindow : Window
         {
             if (!f.IsActive) continue;
 
-
             var isTcp = protocol == ProtocolType.Tcp;
             var isUdp = protocol == ProtocolType.Udp;
             switch (f.Protocol)
@@ -2595,19 +2470,16 @@ public partial class MainWindow : Window
                 case FilterProtocol.Udp when !isUdp: continue;
             }
 
-
             if (f.PortStart > 0 || f.PortEnd < 65535)
             {
                 var dp = destPort;
                 if (dp < f.PortStart || dp > f.PortEnd) continue;
             }
 
-
             if (f.LenMin > 0 || f.LenMax < 65535)
             {
                 if (packetLen < f.LenMin || packetLen > f.LenMax) continue;
             }
-
 
             if (f.Source == UserFilterSource.Local && f.IpCidrs != null && f.IpCidrs.Count > 0)
             {
@@ -2618,7 +2490,6 @@ public partial class MainWindow : Window
                 }
                 if (!ipHit) continue;
             }
-
 
             if (f.BytesPatternsHex != null && f.BytesPatternsHex.Count > 0)
             {
@@ -2640,13 +2511,11 @@ public partial class MainWindow : Window
         return highlight ? (true, FilterAction.Highlight) : (false, FilterAction.Highlight);
     }
 
-
     private static bool PayloadContainsHex(byte[] payload, string hex)
     {
         if (string.IsNullOrEmpty(hex) || hex.Length % 2 != 0) return false;
         var needleLen = hex.Length / 2;
         if (needleLen == 0 || needleLen > payload.Length) return false;
-
 
         var needle = new byte[needleLen];
         for (int i = 0; i < needleLen; i++)
@@ -2655,7 +2524,6 @@ public partial class MainWindow : Window
                 return false;
             needle[i] = b;
         }
-
 
         for (int i = 0; i <= payload.Length - needleLen; i++)
         {
@@ -2669,7 +2537,6 @@ public partial class MainWindow : Window
         return false;
     }
 
-
     private static bool IpInCidr(IPAddress addr, string cidr)
     {
         if (addr == null || string.IsNullOrWhiteSpace(cidr)) return false;
@@ -2678,7 +2545,6 @@ public partial class MainWindow : Window
             var slashIdx = cidr.IndexOf('/');
             if (slashIdx < 0)
             {
-
                 return IPAddress.TryParse(cidr.Trim(), out var target) && target.Equals(addr);
             }
 
@@ -2723,7 +2589,6 @@ public partial class MainWindow : Window
 
             if (packet == null) { return; }
 
-
             var isSpoofed = false;
             if (isPoisoning)
             {
@@ -2743,7 +2608,6 @@ public partial class MainWindow : Window
             var tcpPacket = packet.Extract<TcpPacket>();
             var udpPacket = packet.Extract<UdpPacket>();
 
-
             if (pw.Protocol == ProtocolType.Tcp && tcpPacket == null) { return; }
             if (pw.Protocol == ProtocolType.Udp && udpPacket == null) { return; }
 
@@ -2754,14 +2618,11 @@ public partial class MainWindow : Window
 
             var protocol = pw.Protocol;
 
-
             var ipPacketEarly = packet.Extract<IPPacket>();
-
 
             if (ipPacketEarly != null)
             {
                 var pktLen = ipPacketEarly.TotalLength;
-
 
                 Interlocked.Increment(ref totalPacketsSeen);
                 Interlocked.Add(ref totalBytesSeen, pktLen);
@@ -2770,14 +2631,12 @@ public partial class MainWindow : Window
                 var dst = ipPacketEarly.DestinationAddress;
                 var src = ipPacketEarly.SourceAddress;
 
-
                 if (dst != null && ValidateIP(dst))
                 {
                     var key = dst.ToString();
                     var counter = trafficCounters.GetOrAdd(key, _ => new TrafficCounter());
                     counter.AddUpload(pktLen);
                 }
-
 
                 if (src != null && ValidateIP(src))
                 {
@@ -2794,7 +2653,6 @@ public partial class MainWindow : Window
             switch (protocol)
             {
                 case ProtocolType.Tcp when useMultiFilter:
-
                     matchedGameFilter = activeFilters.Contains(FilterPreset.TCP);
                     break;
                 case ProtocolType.Tcp when Globals.Settings.Filter is FilterPreset.UDP or FilterPreset.PSNParty
@@ -2808,12 +2666,10 @@ public partial class MainWindow : Window
                     or FilterPreset.FIFA or FilterPreset.NBA2K or FilterPreset.DeadByDaylight
                     or FilterPreset.SeaOfThieves or FilterPreset.Tekken or FilterPreset.MortalKombat
                     or FilterPreset.RainbowSixSiege or FilterPreset.Minecraft or FilterPreset.Custom:
-
                     matchedGameFilter = false;
                     break;
                 case ProtocolType.Tcp:
                 {
-
                     if (Globals.Settings.Filter == FilterPreset.TCP)
                         matchedGameFilter = true;
 
@@ -2821,15 +2677,12 @@ public partial class MainWindow : Window
                 }
                 case ProtocolType.Udp:
                 {
-
                     if (useMultiFilter)
                     {
-
                         var portPassed = PassesMultiFilter(udpPacket.DestinationPort, activeFilters);
 
                         if (!portPassed)
                         {
-
                             var passedPayload = false;
                             foreach (var af in activeFilters)
                             {
@@ -2867,7 +2720,6 @@ public partial class MainWindow : Window
                                 }
                                 if (passedPayload) break;
                             }
-
 
                             matchedGameFilter = passedPayload;
                         }
@@ -3007,11 +2859,9 @@ public partial class MainWindow : Window
                             break;
                         }
                         case FilterPreset.None:
-
                             matchedGameFilter = false;
                             break;
                         default:
-
                             matchedGameFilter = true;
                             break;
                     }
@@ -3019,7 +2869,6 @@ public partial class MainWindow : Window
                     break;
                 }
             }
-
 
             {
                 ushort dpForDiscard = protocol == ProtocolType.Udp
@@ -3029,7 +2878,6 @@ public partial class MainWindow : Window
                 {
                     return;
                 }
-
 
                 try
                 {
@@ -3056,11 +2904,10 @@ public partial class MainWindow : Window
                         {
                             return;
                         }
-
                         matchedGameFilter = true;
                     }
                 }
-                catch {  }
+                catch { }
             }
 
             var status = true;
@@ -3100,7 +2947,6 @@ public partial class MainWindow : Window
                     return;
             }
 
-
             if (Globals.Settings.Ports.Count > 0 && destPort > 0)
             {
                 var portInList = Globals.Settings.Ports.Contains((ushort)destPort);
@@ -3113,7 +2959,6 @@ public partial class MainWindow : Window
                     if (portInList) { return; }
                 }
             }
-
 
             var deviceIps = Globals.Settings.DeviceFilterIps;
             if (deviceIps != null && deviceIps.Count > 0 && ipPacket != null)
@@ -3196,7 +3041,6 @@ public partial class MainWindow : Window
     private void RemoveAtMenuItemEvent(object sender, ExecutedRoutedEventArgs e)
     {
         if (MainDataGrid.SelectedItem == null || MainDataGrid.SelectedItem is not CaptureGrid dgObj) return;
-
 
         if (activeTab == 1)
         {
@@ -3328,7 +3172,6 @@ public partial class MainWindow : Window
                     isPoisoning = false;
                 }
 
-
                 await Dispatcher.InvokeAsync(() =>
                 {
                     if (ArpToggleButton.Visibility == Visibility.Visible)
@@ -3350,7 +3193,6 @@ public partial class MainWindow : Window
                     }
                     catch (Exception)
                     {
-
                     }
                 }
                 device.StopCapture();
@@ -3395,7 +3237,6 @@ public partial class MainWindow : Window
             try { if (StatsLiveDot != null) StatsLiveDot.Visibility = System.Windows.Visibility.Visible; } catch { }
             packetCount = 0;
             Dispatcher.Invoke(() => { dataSource.Clear(); gamesDataSource.Clear(); partyDataSource.Clear(); });
-
             packetStrings = new Queue<PacketWrapper>();
             lastStatisticsOutput = DateTime.Now;
             backgroundThreadStop = false;
@@ -3410,7 +3251,6 @@ public partial class MainWindow : Window
             blacklistedAddresses = new List<IPAddress>();
             analyserData = new ConcurrentDictionary<IPAddress, Packet>();
 
-
             lock (pcapLock) { pcapBuffer.Clear(); }
             Interlocked.Exchange(ref bandwidthPacketCount, 0);
             bandwidthLastReset = DateTime.UtcNow;
@@ -3420,12 +3260,10 @@ public partial class MainWindow : Window
             device.OnPacketArrival += arrivalEventHandler;
             captureStoppedEventHandler = Device_OnCaptureStopped;
             device.OnCaptureStopped += captureStoppedEventHandler;
-
             if (!arpOpenedDevice)
                 OpenDeviceTunnelAware(device);
             else
                 arpOpenedDevice = false;
-
 
             try
             {
@@ -3452,7 +3290,6 @@ public partial class MainWindow : Window
                         "ARP: You need to select a source device and at least one target!");
                     return;
                 }
-
 
                 if (arpThread == null || !arpThread.IsAlive)
                 {
@@ -3498,7 +3335,6 @@ public partial class MainWindow : Window
 
     private void Dimmer_MouseDown(object sender, MouseButtonEventArgs e)
     {
-
         if (settingsView)
         {
             var cmd = HideSideView;
@@ -3519,8 +3355,6 @@ public partial class MainWindow : Window
 
     private void NavStub_Click(object sender, RoutedEventArgs e)
     {
-
-
         var label = (sender as FrameworkElement)?.Tag?.ToString() ?? "Coming soon";
         ShowNotification(NotificationType.Info, $"{label} — not yet implemented.");
     }
@@ -3536,7 +3370,6 @@ public partial class MainWindow : Window
     private void ToggleSubItems(StackPanel panel, MaterialDesignThemes.Wpf.PackIcon chevron)
     {
         if (panel == null) return;
-
         if (Globals.Settings.SidebarCollapsed) return;
 
         var expanded = panel.Visibility == Visibility.Visible;
@@ -3547,23 +3380,19 @@ public partial class MainWindow : Window
                 : MaterialDesignThemes.Wpf.PackIconKind.ChevronUp;
     }
 
-
     private void ApplySidebarCollapsed(bool collapsed)
     {
         try
         {
             SidebarColumn.Width = new GridLength(collapsed ? 56 : 180);
 
-
             if (SidebarBrandPanel != null)
                 SidebarBrandPanel.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
-
 
             if (SidebarCollapseIcon != null)
                 SidebarCollapseIcon.Kind = collapsed
                     ? MaterialDesignThemes.Wpf.PackIconKind.ChevronRight
                     : MaterialDesignThemes.Wpf.PackIconKind.ChevronLeft;
-
 
             var labelVis = collapsed ? Visibility.Collapsed : Visibility.Visible;
             if (NavNetworkLabel != null) NavNetworkLabel.Visibility = labelVis;
@@ -3578,10 +3407,8 @@ public partial class MainWindow : Window
             if (SniffText != null) SniffText.Visibility = labelVis;
             if (ArpToggleText != null) ArpToggleText.Visibility = labelVis;
 
-
             if (FilterChevron != null) FilterChevron.Visibility = labelVis;
             if (ToolsChevron != null) ToolsChevron.Visibility = labelVis;
-
 
             if (collapsed)
             {
@@ -3591,7 +3418,6 @@ public partial class MainWindow : Window
                 if (ToolsChevron != null) ToolsChevron.Kind = MaterialDesignThemes.Wpf.PackIconKind.ChevronDown;
             }
 
-
             if (NetworkAdapterComboBox != null)
                 NetworkAdapterComboBox.Visibility = labelVis;
             if (SidebarAdapterText != null)
@@ -3599,7 +3425,6 @@ public partial class MainWindow : Window
         }
         catch
         {
-
         }
     }
 
@@ -3678,7 +3503,6 @@ public partial class MainWindow : Window
                 dataSource.Clear();
                 gamesDataSource.Clear();
                 ipAddresses = new List<IPAddress>();
-
 
                 Interlocked.Exchange(ref totalPacketsSeen, 0);
                 Interlocked.Exchange(ref totalBytesSeen, 0);
@@ -3777,7 +3601,6 @@ public partial class MainWindow : Window
             SetTitle(
                 $"Capturing - Received {captureStatistics.ReceivedPackets} Dropped: {captureStatistics.DroppedPackets} | {GetPacketsPerSecond()} pps");
 
-
             await Dispatcher.InvokeAsync(UpdateStatsBar);
         }
         catch (Exception e)
@@ -3797,7 +3620,6 @@ public partial class MainWindow : Window
         return pps;
     }
 
-
     private void TrafficUpdateTimer_Tick(object sender, EventArgs e)
     {
         try
@@ -3805,7 +3627,6 @@ public partial class MainWindow : Window
             UpdateTrafficForList(dataSource);
             UpdateTrafficForList(gamesDataSource);
             UpdateTrafficForList(partyDataSource);
-
 
             if (Globals.Settings.AutoRemoveInactive)
             {
@@ -3818,7 +3639,6 @@ public partial class MainWindow : Window
                         var ip = dataSource[i].IpAddress;
                         dataSource.RemoveAt(i);
                         ipAddresses?.Remove(ip);
-
                         for (int j = gamesDataSource.Count - 1; j >= 0; j--)
                         {
                             if (gamesDataSource[j].IpAddress?.Equals(ip) == true)
@@ -3830,14 +3650,12 @@ public partial class MainWindow : Window
         }
         catch (Exception)
         {
-
         }
     }
 
     private void UpdateTrafficForList(NotifyBindingList<CaptureGrid> list)
     {
         var now = DateTime.Now;
-
 
         long maxPkts = 1;
         for (var i = 0; i < list.Count; i++)
@@ -3868,13 +3686,11 @@ public partial class MainWindow : Window
                     row.LastSeenTime = now;
                 }
 
-
                 var ratio = maxPkts <= 0 ? 0 : (double)counter.TotalPackets / maxPkts;
                 var target = Math.Max(2.0, Math.Round(ratio * 40.0, 1));
                 if (Math.Abs(row.PacketsBarWidth - target) > 0.5)
                     row.PacketsBarWidth = target;
             }
-
 
             var elapsed = now - row.LastSeenTime;
             var newText = elapsed.TotalSeconds < 3 ? "now"
@@ -3884,10 +3700,8 @@ public partial class MainWindow : Window
             if (row.LastSeenText != newText)
                 row.LastSeenText = newText;
 
-
         }
     }
-
 
     private void UpdateCaptureHeaderState(bool capturing)
     {
@@ -4051,7 +3865,6 @@ public partial class MainWindow : Window
 
             if (ipAddr.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6)
             {
-
                 if (IPAddress.IsLoopback(ipAddr)) return false;
                 if (ipAddr.IsIPv6LinkLocal) return false;
                 if (ipAddr.IsIPv6SiteLocal) return false;
@@ -4063,7 +3876,6 @@ public partial class MainWindow : Window
                 if (blacklistedAddresses == null || blacklistedAddresses.Count == 0) return true;
                 return !blacklistedAddresses.Contains(ipAddr);
             }
-
 
             var b4 = ipAddr.GetAddressBytes();
             if (b4.Length != 4) return false;
@@ -4109,12 +3921,10 @@ public partial class MainWindow : Window
     {
         if (closeStoryBoardCompleted) return;
 
-
         if (isPoisoning)
         {
             try { StopArpPoisoning(); } catch { }
         }
-
 
         try
         {
@@ -4152,16 +3962,13 @@ public partial class MainWindow : Window
 
     private RhinoSniff.Classes.GlobalHotkeyManager _hotkeys;
 
-
     public RhinoSniff.Classes.GlobalHotkeyManager Hotkeys => _hotkeys;
-
 
     public void NotifyPublic(NotificationType type, string message)
     {
         if (!Dispatcher.CheckAccess()) { Dispatcher.BeginInvoke(new Action(() => NotifyPublic(type, message))); return; }
-        try { ShowNotification(type, message); } catch {  }
+        try { ShowNotification(type, message); } catch { }
     }
-
 
     public bool PublicLoadBackground(string path)
     {
@@ -4169,13 +3976,11 @@ public partial class MainWindow : Window
         try { return LoadBackground(path); } catch { return false; }
     }
 
-
     public void PublicClearBackground()
     {
         if (!Dispatcher.CheckAccess()) { Dispatcher.Invoke(new Action(PublicClearBackground)); return; }
         try { ClearBackground(); } catch { }
     }
-
 
     public void FireHotkeyAction(HotkeyAction action)
     {
@@ -4210,15 +4015,12 @@ public partial class MainWindow : Window
                 case HotkeyAction.GoToNetworkMonitor: ShowNetworkMonitor(); break;
                 case HotkeyAction.GoToPacketFilters: ShowPacketFilters(); break;
                 case HotkeyAction.GoToArp:
-
                     try { NavArp_Click(this, new RoutedEventArgs()); } catch { ShowArp(); }
                     break;
                 case HotkeyAction.GoToSettings:
                     ShowSettings();
                     break;
                 case HotkeyAction.QuickExportCsv:
-
-
                     try { ExportMenuItemEvent(this, null); } catch { }
                     break;
             }
@@ -4231,8 +4033,6 @@ public partial class MainWindow : Window
 
     private void MainWindow_Loaded_Phase5(object sender, RoutedEventArgs e)
     {
-
-
         try
         {
             var failures = _hotkeys?.ApplyFromSettings();

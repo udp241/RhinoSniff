@@ -37,15 +37,12 @@ namespace RhinoSniff.Windows
         {
             try
             {
-
                 await Globals.Container.GetInstance<IServerSettings>().GetSettingsAsync();
-
+                
                 await Adapter.InitAdapters();
-
+                
                 Dispatcher.Invoke(() =>
                 {
-
-
                     Classes.ThemeManager.ApplyTheme(Globals.Settings.DarkMode);
                     Classes.ThemeManager.ApplyAccent(Globals.Settings.AccentColorHex);
                     Classes.ThemeManager.ApplyFont(Globals.Settings.FontFamily);
@@ -95,7 +92,7 @@ namespace RhinoSniff.Windows
         private void Window_Closing(object sender, CancelEventArgs e)
         {
             if (closeStoryBoardCompleted) return;
-
+            
             var sb = FindResource("CloseAnim") as BeginStoryboard;
             sb?.Storyboard.Begin();
             e.Cancel = true;

@@ -13,7 +13,6 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Outer header -->
         <Border Grid.Row="0" Background="{DynamicResource AppBg}" Padding="14,10"
                 BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1">
             <TextBlock Text="Settings"
@@ -22,14 +21,12 @@
                        VerticalAlignment="Center" />
         </Border>
 
-        <!-- Body: sub-sidebar (left) + sub-page host (right) -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="220" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <!-- Sub-sidebar -->
             <Border Grid.Column="0"
                     Background="{DynamicResource SidebarBg}"
                     BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,1,0"
@@ -97,7 +94,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- Sub-page host -->
             <ContentControl x:Name="SubContent" Grid.Column="1" />
         </Grid>
     </Grid>

@@ -2,8 +2,6 @@
 
 namespace RhinoSniff.Models
 {
-
-
     public class TrafficCounter
     {
         private long _uploadBytes;
@@ -28,7 +26,6 @@ namespace RhinoSniff.Models
             Interlocked.Add(ref _downloadBytes, bytes);
             Interlocked.Increment(ref _downloadPackets);
         }
-
 
         public static string FormatBytes(long bytes)
         {

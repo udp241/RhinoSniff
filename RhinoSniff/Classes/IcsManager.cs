@@ -5,8 +5,6 @@ using System.Threading.Tasks;
 
 namespace RhinoSniff.Classes
 {
-
-
     public static class IcsManager
     {
         private const int ICSSHARINGTYPE_PUBLIC = 0;
@@ -56,7 +54,7 @@ namespace RhinoSniff.Classes
                             int? role = null;
                             if (enabled)
                             {
-                                try { role = (int)cfg.SharingConnectionType; } catch {  }
+                                try { role = (int)cfg.SharingConnectionType; } catch { }
                             }
 
                             info = new AdapterInfo
@@ -69,7 +67,7 @@ namespace RhinoSniff.Classes
                                 IsActive = status == 2
                             };
                         }
-                        catch {  }
+                        catch { }
                         if (info != null) list.Add(info);
                     }
                 }
@@ -84,7 +82,6 @@ namespace RhinoSniff.Classes
                 return list;
             });
         }
-
 
         public static Task<(bool Ok, string Error)> EnableAsync(string publicGuid, string privateGuid)
         {
@@ -101,7 +98,6 @@ namespace RhinoSniff.Classes
                     hnet = CreateHNetShare();
                     dynamic d = hnet;
 
-
                     foreach (dynamic conn in d.EnumEveryConnection)
                     {
                         try
@@ -109,7 +105,7 @@ namespace RhinoSniff.Classes
                             dynamic cfg = d.INetSharingConfigurationForINetConnection[conn];
                             if ((bool)cfg.SharingEnabled) cfg.DisableSharing();
                         }
-                        catch {  }
+                        catch { }
                     }
 
                     bool appliedPublic = false, appliedPrivate = false;
@@ -147,7 +143,6 @@ namespace RhinoSniff.Classes
             });
         }
 
-
         public static Task<(bool Ok, string Error)> DisableAllAsync()
         {
             return Task.Run<(bool, string)>(() =>
@@ -164,7 +159,7 @@ namespace RhinoSniff.Classes
                             dynamic cfg = d.INetSharingConfigurationForINetConnection[conn];
                             if ((bool)cfg.SharingEnabled) cfg.DisableSharing();
                         }
-                        catch {  }
+                        catch { }
                     }
                     return (true, null);
                 }

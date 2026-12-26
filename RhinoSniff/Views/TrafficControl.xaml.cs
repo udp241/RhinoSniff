@@ -33,7 +33,6 @@ namespace RhinoSniff.Views
         {
             if (!_running)
             {
-
                 if (Globals.Settings.TrafficRules == null || Globals.Settings.TrafficRules.Count == 0)
                 {
                     ShowToast("Create a rule first before starting Traffic Control");
@@ -95,7 +94,6 @@ namespace RhinoSniff.Views
         {
             UpdateStats(processed, dropped, delayed, reordered, duplicated, throttled);
         }
-
 
         public void ForceStop()
         {
@@ -203,11 +201,8 @@ namespace RhinoSniff.Views
         {
             rule.Enabled = enabled;
             SaveSettings();
-
-
             PushRulesToEngine();
         }
-
 
         private void PushRulesToEngine()
         {
@@ -218,7 +213,7 @@ namespace RhinoSniff.Views
                     ?? new List<TrafficRule>();
                 _engine.UpdateRules(enabled);
             }
-            catch {  }
+            catch { }
         }
 
 
@@ -246,7 +241,6 @@ namespace RhinoSniff.Views
 
         private UIElement BuildRuleRow(TrafficRule rule)
         {
-
             var row = new Border
             {
                 CornerRadius = new CornerRadius(4),
@@ -261,7 +255,6 @@ namespace RhinoSniff.Views
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-
             var toggle = new ToggleButton
             {
                 IsChecked = rule.Enabled,
@@ -274,13 +267,10 @@ namespace RhinoSniff.Views
             Grid.SetColumn(toggle, 0);
             grid.Children.Add(toggle);
 
-
             var infoPanel = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             Grid.SetColumn(infoPanel, 1);
 
-
             var nameRow = new StackPanel { Orientation = Orientation.Horizontal };
-
 
             if (rule.TargetMode == TrafficTargetMode.Filter)
             {
@@ -307,11 +297,9 @@ namespace RhinoSniff.Views
             nameText.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
             nameRow.Children.Add(nameText);
 
-
             var badge = BuildActionBadge(rule.Action);
             nameRow.Children.Add(badge);
             infoPanel.Children.Add(nameRow);
-
 
             var detailRow = new WrapPanel
             {
@@ -323,7 +311,6 @@ namespace RhinoSniff.Views
             detailRow.Children.Add(MakeChip("DIRECTION", rule.Direction.ToString().ToLower()));
             detailRow.Children.Add(MakeChip("PROBABILITY", $"{rule.Probability}%"));
 
-
             if (rule.Action == TrafficAction.Lag)
                 detailRow.Children.Add(MakeChip("DELAY", $"{rule.DelayMs}ms"));
             else if (rule.Action == TrafficAction.Throttle)
@@ -332,14 +319,12 @@ namespace RhinoSniff.Views
             infoPanel.Children.Add(detailRow);
             grid.Children.Add(infoPanel);
 
-
             var btnPanel = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
                 VerticalAlignment = VerticalAlignment.Center
             };
             Grid.SetColumn(btnPanel, 2);
-
 
             var rules = Globals.Settings.TrafficRules ?? new List<TrafficRule>();
             var idx = rules.IndexOf(rule);
@@ -381,7 +366,6 @@ namespace RhinoSniff.Views
             SaveSettings();
             RefreshRuleList();
             PushRulesToEngine();
-
         }
 
 
@@ -480,7 +464,6 @@ namespace RhinoSniff.Views
         {
             ToastText.Text = message;
             ToastBar.Visibility = Visibility.Visible;
-
             var timer = new System.Windows.Threading.DispatcherTimer
             {
                 Interval = TimeSpan.FromSeconds(4)

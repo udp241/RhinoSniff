@@ -6,8 +6,6 @@ using RhinoSniff.Models;
 
 namespace RhinoSniff.Classes
 {
-
-
     public class GlobalHotkeyManager : IDisposable
     {
         [DllImport("user32.dll", SetLastError = true)]
@@ -27,12 +25,10 @@ namespace RhinoSniff.Classes
         private int _nextId = 0x9A00;
         private bool _disposed;
 
-
         public event Action<HotkeyAction> HotkeyFired;
 
         public GlobalHotkeyManager()
         {
-
 
             var parameters = new HwndSourceParameters("RhinoSniffHotkeySink")
             {
@@ -58,7 +54,6 @@ namespace RhinoSniff.Classes
             }
             return IntPtr.Zero;
         }
-
 
         public RegisterResult Register(HotkeyAction action, HotkeyBinding binding)
         {
@@ -93,7 +88,6 @@ namespace RhinoSniff.Classes
             _registered.Clear();
             _idToAction.Clear();
         }
-
 
         public List<(HotkeyAction Action, RegisterResult Result)> ApplyFromSettings()
         {

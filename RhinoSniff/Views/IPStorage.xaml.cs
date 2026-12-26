@@ -148,8 +148,6 @@ namespace RhinoSniff.Views
             var ip = fe.Tag as string;
             if (string.IsNullOrWhiteSpace(ip)) return;
             var current = IpStorageManager.LookupComment(ip) ?? "";
-
-
             AddIpInput.Text = ip;
             AddCommentInput.Text = current;
             AddCommentInput.Focus();

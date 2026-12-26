@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using RhinoSniff.Interfaces;
 using RhinoSniff.Models;

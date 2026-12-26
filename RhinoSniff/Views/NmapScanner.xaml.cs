@@ -32,7 +32,6 @@ namespace RhinoSniff.Views
         private CancellationTokenSource _cts;
         private Protocol _proto = Protocol.Tcp;
 
-
         private static readonly Dictionary<int, string> ServiceHints = new()
         {
             [21] = "ftp", [22] = "ssh", [23] = "telnet", [25] = "smtp", [53] = "dns",
@@ -56,7 +55,6 @@ namespace RhinoSniff.Views
             ResultsList.ItemsSource = _results;
         }
 
-
         public void PrefillIp(string ip)
         {
             if (string.IsNullOrEmpty(ip)) return;
@@ -73,7 +71,6 @@ namespace RhinoSniff.Views
             UdpToggle.IsChecked = !isTcp;
             UdpHint.Visibility = isTcp ? Visibility.Collapsed : Visibility.Visible;
         }
-
 
         private void ThreadsDec_Click(object s, RoutedEventArgs e) => Bump(ThreadsBox, -8, 1, 500);
         private void ThreadsInc_Click(object s, RoutedEventArgs e) => Bump(ThreadsBox, +8, 1, 500);
@@ -250,8 +247,6 @@ namespace RhinoSniff.Views
 
         private static async Task<(bool open, long elapsed)> ProbeUdpAsync(IPAddress ip, int port, int timeoutMs, CancellationToken token)
         {
-
-
             var sw = Stopwatch.StartNew();
             try
             {

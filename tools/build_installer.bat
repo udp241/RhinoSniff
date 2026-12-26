@@ -1,7 +1,6 @@
 @echo off
 setlocal
 title RhinoSniff Build + Installer
-rem Works from anywhere: jumps to the repo root (the folder above tools\).
 cd /d "%~dp0.."
 
 echo ========================================

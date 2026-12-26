@@ -5,8 +5,6 @@ using MaterialDesignThemes.Wpf;
 
 namespace RhinoSniff.Classes
 {
-
-
     public static class ThemeManager
     {
         private const string DarkUri = "pack://application:,,,/RhinoSniff;component/Resources/Themes/Dark.xaml";
@@ -15,7 +13,6 @@ namespace RhinoSniff.Classes
         public static bool IsDark { get; private set; } = true;
 
         public static event EventHandler ThemeChanged;
-
 
         public static void ApplyTheme(bool darkMode)
         {
@@ -28,14 +25,12 @@ namespace RhinoSniff.Classes
                 var targetLeaf = darkMode ? "Dark.xaml" : "Light.xaml";
                 var removeLeaf = darkMode ? "Light.xaml" : "Dark.xaml";
 
-
                 for (int i = dicts.Count - 1; i >= 0; i--)
                 {
                     var s = dicts[i].Source?.OriginalString;
                     if (s != null && s.EndsWith(removeLeaf, StringComparison.OrdinalIgnoreCase))
                         dicts.RemoveAt(i);
                 }
-
 
                 var already = dicts.Any(d =>
                     d.Source?.OriginalString != null &&
@@ -44,7 +39,6 @@ namespace RhinoSniff.Classes
                 {
                     dicts.Add(new ResourceDictionary { Source = targetUri });
                 }
-
 
                 try
                 {
@@ -55,7 +49,6 @@ namespace RhinoSniff.Classes
                 }
                 catch
                 {
-
                 }
 
                 IsDark = darkMode;
@@ -63,13 +56,10 @@ namespace RhinoSniff.Classes
             }
             catch
             {
-
             }
         }
 
-
         public static void Toggle() => ApplyTheme(!IsDark);
-
 
         public static void ApplyAccent(string hex)
         {
@@ -80,18 +70,14 @@ namespace RhinoSniff.Classes
                 var color = (System.Windows.Media.Color)
                     System.Windows.Media.ColorConverter.ConvertFromString(hex);
 
-
                 if (color.A == 0) color.A = 0xFF;
 
-
                 _lastAccentHex = hex;
-
 
                 BreathingBorderManager.NotifyAccentChanged(hex);
 
                 var accent = new System.Windows.Media.SolidColorBrush(color);
                 accent.Freeze();
-
 
                 var hoverColor = System.Windows.Media.Color.FromArgb(
                     0xFF,
@@ -101,18 +87,15 @@ namespace RhinoSniff.Classes
                 var accentBright = new System.Windows.Media.SolidColorBrush(hoverColor);
                 accentBright.Freeze();
 
-
                 var labelColor = System.Windows.Media.Color.FromArgb(0xCC, color.R, color.G, color.B);
                 var labelBrush = new System.Windows.Media.SolidColorBrush(labelColor);
                 labelBrush.Freeze();
 
                 var res = Application.Current.Resources;
 
-
                 var softColor = System.Windows.Media.Color.FromArgb(0x1A, color.R, color.G, color.B);
                 var softBrush = new System.Windows.Media.SolidColorBrush(softColor);
                 softBrush.Freeze();
-
 
                 var overlay = new System.Windows.ResourceDictionary();
                 overlay["AccentTealDark"]         = accent;
@@ -125,10 +108,7 @@ namespace RhinoSniff.Classes
                 overlay["ProtoBothText"]          = accentBright;
                 overlay["ProtoBothBg"]            = softBrush;
                 overlay["LabelText"]              = labelBrush;
-
-
                 overlay["__RhinoSniffAccentOverlay"] = true;
-
 
                 for (int i = res.MergedDictionaries.Count - 1; i >= 0; i--)
                 {
@@ -136,9 +116,7 @@ namespace RhinoSniff.Classes
                     if (md != null && md.Contains("__RhinoSniffAccentOverlay"))
                         res.MergedDictionaries.RemoveAt(i);
                 }
-
                 res.MergedDictionaries.Add(overlay);
-
 
                 try
                 {
@@ -148,8 +126,7 @@ namespace RhinoSniff.Classes
                     theme.SetSecondaryColor(color);
                     paletteHelper.SetTheme(theme);
                 }
-                catch {  }
-
+                catch { }
 
                 try
                 {
@@ -159,14 +136,12 @@ namespace RhinoSniff.Classes
                         StampWindowBorder(win);
                     }
                 }
-                catch {  }
+                catch { }
             }
             catch
             {
-
             }
         }
-
 
         private static string _lastAccentHex = null;
 
@@ -175,8 +150,6 @@ namespace RhinoSniff.Classes
             if (window == null || Application.Current == null) return;
             try
             {
-
-
                 var hex = _lastAccentHex;
                 if (string.IsNullOrWhiteSpace(hex)) { hex = Globals.Settings?.AccentColorHex; }
                 if (string.IsNullOrWhiteSpace(hex)) { hex = "#00897B"; }
@@ -184,7 +157,6 @@ namespace RhinoSniff.Classes
                 var color = (System.Windows.Media.Color)
                     System.Windows.Media.ColorConverter.ConvertFromString(hex);
                 if (color.A == 0) color.A = 0xFF;
-
 
                 var breathingColor = BreathingBorderManager.ComputeBreathColor(window);
                 var brush = new System.Windows.Media.SolidColorBrush(breathingColor);
@@ -202,26 +174,21 @@ namespace RhinoSniff.Classes
             }
         }
 
-
         private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<
             System.Windows.Window, object> _hookedWindows = new();
-
 
         private static readonly System.Collections.Generic.List<System.WeakReference<System.Windows.Window>>
             _enforcedWindows = new();
         private static bool _renderingHooked;
         private static System.Windows.Media.Color? _expectedBorderColor;
 
-
         public static void HookBorderAutoHeal(System.Windows.Window window)
         {
             if (window == null) return;
-
             if (_hookedWindows.TryGetValue(window, out _)) return;
             _hookedWindows.Add(window, new object());
 
             void Restamp(object s, object e) { try { StampWindowBorder(window); } catch { } }
-
 
             _enforcedWindows.Add(new System.WeakReference<System.Windows.Window>(window));
             if (!_renderingHooked)
@@ -230,32 +197,21 @@ namespace RhinoSniff.Classes
                 System.Windows.Media.CompositionTarget.Rendering += OnRendering;
             }
 
-
             window.Loaded += (s, e) => Restamp(s, e);
-
             window.StateChanged += (s, e) => Restamp(s, e);
-
             window.Activated += (s, e) => Restamp(s, e);
-
             window.Deactivated += (s, e) => Restamp(s, e);
-
             window.IsVisibleChanged += (s, e) => Restamp(s, e);
-
             window.SizeChanged += (s, e) => Restamp(s, e);
-
             window.LocationChanged += (s, e) => Restamp(s, e);
-
             window.DpiChanged += (s, e) => Restamp(s, e);
-
             window.ContentRendered += (s, e) => Restamp(s, e);
         }
-
 
         private static void OnRendering(object sender, EventArgs e)
         {
             try
             {
-
                 for (int i = _enforcedWindows.Count - 1; i >= 0; i--)
                 {
                     if (!_enforcedWindows[i].TryGetTarget(out var win) || win == null)
@@ -265,7 +221,6 @@ namespace RhinoSniff.Classes
                     }
                     var border = win.FindName("Border") as System.Windows.Controls.Border;
                     if (border == null) continue;
-
 
                     var expected = BreathingBorderManager.ComputeBreathColor(win);
 
@@ -280,9 +235,8 @@ namespace RhinoSniff.Classes
                     border.BorderThickness = new System.Windows.Thickness(3);
                 }
             }
-            catch {  }
+            catch { }
         }
-
 
         public static void ApplyFont(string fontFamily)
         {

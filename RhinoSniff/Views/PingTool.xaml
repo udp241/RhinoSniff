@@ -25,7 +25,6 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <!-- Config column -->
             <Border Grid.Column="0" Background="{DynamicResource CardBg}"
                     BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
                     CornerRadius="8" Padding="16" Margin="0,0,10,0">
@@ -39,7 +38,6 @@
                                    Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
                     </StackPanel>
 
-                    <!-- Protocol segmented picker -->
                     <TextBlock Text="PROTOCOL" FontSize="9" FontWeight="Bold"
                                Foreground="{DynamicResource TextFaint}" Margin="0,0,0,4" />
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
@@ -54,7 +52,6 @@
                                       Content="UDP" />
                     </StackPanel>
 
-                    <!-- Target + Port -->
                     <TextBlock Text="TARGET" FontSize="9" FontWeight="Bold"
                                Foreground="{DynamicResource TextFaint}" Margin="0,0,0,4" />
                     <TextBox x:Name="TargetBox" Height="32" Margin="0,0,0,10"
@@ -74,7 +71,6 @@
                                  Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
                     </StackPanel>
 
-                    <!-- Count / Timeout / Interval -->
                     <Grid Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -110,7 +106,6 @@
                         </StackPanel>
                     </Grid>
 
-                    <!-- Payload size (ICMP only) -->
                     <StackPanel x:Name="PayloadPanel">
                         <TextBlock Text="PAYLOAD SIZE (bytes)" FontSize="9" FontWeight="Bold"
                                    Foreground="{DynamicResource TextFaint}" Margin="0,0,0,4" />
@@ -159,7 +154,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- Log column -->
             <Border Grid.Column="1" Background="{DynamicResource CardBg}"
                     BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
                     CornerRadius="8" Padding="0" Margin="10,0,0,0">
@@ -191,7 +185,6 @@
                                  Foreground="{DynamicResource TextPrimary}"
                                  TextWrapping="NoWrap" AcceptsReturn="True" />
                     </ScrollViewer>
-                    <!-- Stats -->
                     <Border Grid.Row="2" Background="{DynamicResource InputBg}"
                             BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0"
                             Padding="16,10">

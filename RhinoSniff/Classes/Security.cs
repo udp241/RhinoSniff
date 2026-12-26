@@ -19,7 +19,6 @@ namespace RhinoSniff.Classes
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "RhinoSniff", ".install_salt");
 
-
         private static byte[] GetOrCreateInstallSalt()
         {
             var dir = Path.GetDirectoryName(SaltFilePath);
@@ -43,7 +42,6 @@ namespace RhinoSniff.Classes
             using var kdf = new Rfc2898DeriveBytes(passphrase, salt, Iterations, HashAlg);
             return kdf.GetBytes(KeySize);
         }
-
 
         public static string Encrypt(string input)
         {
@@ -124,7 +122,6 @@ namespace RhinoSniff.Classes
         {
             return await Task.Run(() => Decrypt(input));
         }
-
 
         public static async Task<string> EncryptThemeAsync(string input)
         {

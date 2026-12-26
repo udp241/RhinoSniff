@@ -29,7 +29,6 @@ namespace RhinoSniff.Views
             InitializeComponent();
         }
 
-
         public void PrefillIp(string ip)
         {
             if (string.IsNullOrEmpty(ip)) return;
@@ -56,7 +55,6 @@ namespace RhinoSniff.Views
 
         private async void Send_Click(object sender, RoutedEventArgs e)
         {
-
             var ipText = IpBox.Text?.Trim();
             if (!IPAddress.TryParse(ipText, out var ip) || ip.AddressFamily != AddressFamily.InterNetwork)
             { StatusLine.Text = "Enter a valid IPv4 address."; return; }
@@ -75,11 +73,9 @@ namespace RhinoSniff.Views
             try { payload = ParsePayload(PayloadBox.Text ?? "", _payloadType); }
             catch (Exception ex) { StatusLine.Text = $"Payload error: {ex.Message}"; return; }
 
-
             const int MaxPayload = 65000;
             if (payload.Length > MaxPayload)
             { StatusLine.Text = $"Payload too large ({payload.Length} bytes). Max is {MaxPayload}."; return; }
-
 
             if (!IsPrivate(ip) && !Globals.Settings.DisableRemoteNetworkWarning)
             {
@@ -88,7 +84,6 @@ namespace RhinoSniff.Views
                 catch (Exception ex) { StatusLine.Text = $"Warning dialog error: {ex.Message}"; return; }
                 if (!approved) { StatusLine.Text = "Cancelled."; return; }
             }
-
 
             _cts = new CancellationTokenSource();
             var token = _cts.Token;
@@ -122,7 +117,6 @@ namespace RhinoSniff.Views
                     {
                         failed++;
                         AppendLog($"  fail #{sent + failed}: {ex.Message}");
-
                         if (!loop) break;
                     }
 
@@ -141,7 +135,6 @@ namespace RhinoSniff.Views
             }
             catch (Exception ex)
             {
-
                 AppendLog($"  ERROR: {ex.Message}");
                 StatusLine.Text = $"Error: {ex.Message}";
             }
@@ -165,7 +158,6 @@ namespace RhinoSniff.Views
             }
             else
             {
-
 
                 udp = new UdpClient();
                 udp.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
@@ -208,7 +200,6 @@ namespace RhinoSniff.Views
             if (string.IsNullOrWhiteSpace(text)) return Array.Empty<byte>();
             if (type == PayloadType.Ascii) return Encoding.UTF8.GetBytes(text);
 
-
             var cleaned = new StringBuilder(text.Length);
             int i = 0;
             while (i < text.Length)
@@ -230,7 +221,6 @@ namespace RhinoSniff.Views
 
         private static bool IsHex(char c) =>
             (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
-
 
         private static bool IsPrivate(IPAddress ip)
         {

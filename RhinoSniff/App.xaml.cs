@@ -15,7 +15,6 @@ namespace RhinoSniff
     {
         public App()
         {
-
             DispatcherUnhandledException += (_, args) =>
             {
                 try
@@ -54,8 +53,7 @@ namespace RhinoSniff
             Globals.Container.Register(() => new HttpClient(), Lifestyle.Singleton);
 
             Globals.Container.Verify();
-
-
+            
             Globals.Settings = new Settings();
         }
     }

@@ -21,7 +21,6 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Step 1: Gateway -->
         <StackPanel x:Name="Step1Panel" Grid.Row="0" Grid.RowSpan="3" Margin="12,8,12,8">
             <TextBlock Text="STEP 1: ROUTER / GATEWAY"
                        FontSize="11" FontWeight="SemiBold"
@@ -59,7 +58,6 @@
             </Button>
         </StackPanel>
 
-        <!-- Step 2: Scan + Pick Device -->
         <StackPanel x:Name="Step2Panel" Grid.Row="0" Margin="12,8,12,0" Visibility="Collapsed">
             <Button x:Name="BackToStep1Btn" Click="BackToStep1_Click"
                     HorizontalAlignment="Left" Padding="0" Height="24"
@@ -92,7 +90,6 @@
                 </StackPanel>
             </Button>
             
-            <!-- Manual add if scan doesn't find device -->
             <TextBlock Text="Device not found? Add manually:" FontSize="10" Foreground="{DynamicResource TextFaint}" Margin="0,2,0,4" />
             <DockPanel Margin="0,0,0,4">
                 <Button x:Name="ManualAddBtn" Click="ManualAdd_Click"
@@ -110,7 +107,6 @@
             </DockPanel>
         </StackPanel>
 
-        <!-- Device List -->
         <DataGrid x:Name="DeviceList" Grid.Row="1" Margin="12,0,12,0"
                   Visibility="Collapsed"
                   AutoGenerateColumns="False" Background="{x:Null}"
@@ -155,7 +151,6 @@
             </DataGrid.Columns>
         </DataGrid>
 
-        <!-- Bottom Controls -->
         <StackPanel x:Name="BottomControls" Grid.Row="2" Margin="12,8,12,12" Visibility="Collapsed">
             <DockPanel Margin="0,0,0,8">
                 <ToggleButton x:Name="NullRouteToggle" DockPanel.Dock="Right" Margin="8,0,0,0"

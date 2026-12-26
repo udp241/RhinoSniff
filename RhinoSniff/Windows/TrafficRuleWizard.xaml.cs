@@ -14,11 +14,9 @@ namespace RhinoSniff.Windows
 {
     public partial class TrafficRuleWizard : UserControl
     {
-
         private enum WizardStep { ModeSelect, TargetCustom, TargetFilter, Action, Settings, Review }
         private WizardStep _step = WizardStep.ModeSelect;
         private bool _modeCustom = true;
-
 
         private TrafficTargetMode _targetMode = TrafficTargetMode.AllTraffic;
         private readonly List<string> _targetIPs = new();
@@ -28,12 +26,9 @@ namespace RhinoSniff.Windows
         private readonly List<PortEntry> _ports = new();
         private TrafficAction _action = TrafficAction.Drop;
 
-
         private readonly TrafficRule _editSource;
 
-
         public TrafficRule CreatedRule { get; private set; }
-
 
         public event EventHandler Completed;
 
@@ -76,7 +71,6 @@ namespace RhinoSniff.Windows
 
             _modeCustom = r.TargetMode != TrafficTargetMode.Filter;
 
-
             _step = _modeCustom ? WizardStep.TargetCustom : WizardStep.TargetFilter;
         }
 
@@ -91,13 +85,11 @@ namespace RhinoSniff.Windows
             PanelSettings.Visibility = step == WizardStep.Settings ? Visibility.Visible : Visibility.Collapsed;
             PanelReview.Visibility = step == WizardStep.Review ? Visibility.Visible : Visibility.Collapsed;
 
-
             BackBtn.Visibility = step != WizardStep.ModeSelect ? Visibility.Visible : Visibility.Collapsed;
             NextBtn.Visibility = step != WizardStep.ModeSelect && step != WizardStep.Review
                 ? Visibility.Visible : Visibility.Collapsed;
             CreateBtn.Visibility = step == WizardStep.Review ? Visibility.Visible : Visibility.Collapsed;
             CancelBtn.Visibility = step == WizardStep.ModeSelect ? Visibility.Visible : Visibility.Collapsed;
-
 
             if (step == WizardStep.TargetCustom)
             {
@@ -174,7 +166,6 @@ namespace RhinoSniff.Windows
 
         private void Cancel_Click(object sender, RoutedEventArgs e) => Dismiss();
         private void Close_Click(object sender, RoutedEventArgs e) => Dismiss();
-
 
         public void Dismiss()
         {
@@ -363,12 +354,10 @@ namespace RhinoSniff.Windows
 
         private void RefreshFilterTab()
         {
-
             StyleFilterTab(FilterTabMine, true);
 
             FilterCardList.Children.Clear();
             var search = FilterSearch.Text?.Trim().ToLower() ?? "";
-
 
             var anyShown = false;
 
@@ -436,7 +425,6 @@ namespace RhinoSniff.Windows
 
             var sp = new StackPanel();
 
-
             var nameRow = new StackPanel { Orientation = Orientation.Horizontal };
             var name = new TextBlock { Text = meta.DisplayName, FontSize = 12, FontWeight = FontWeights.SemiBold };
             name.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
@@ -455,11 +443,9 @@ namespace RhinoSniff.Windows
             }
             sp.Children.Add(nameRow);
 
-
             var desc = new TextBlock { Text = meta.Description, FontSize = 10, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 4) };
             desc.SetResourceReference(TextBlock.ForegroundProperty, "TextFaint");
             sp.Children.Add(desc);
-
 
             var badges = new WrapPanel { Orientation = Orientation.Horizontal };
             foreach (var plat in meta.Platforms)
@@ -490,7 +476,6 @@ namespace RhinoSniff.Windows
                 _selectedFilter = meta.Preset;
                 _targetMode = TrafficTargetMode.Filter;
                 RefreshFilterTab();
-
                 ShowStep(WizardStep.Action);
             };
 
@@ -523,7 +508,6 @@ namespace RhinoSniff.Windows
 
             border.MouseLeftButtonDown += (_, _) =>
             {
-
                 _selectedFilter = FilterPreset.Custom;
                 _targetMode = TrafficTargetMode.Filter;
                 RefreshFilterTab();
@@ -565,7 +549,6 @@ namespace RhinoSniff.Windows
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-
                 var ic = new Border
                 {
                     Width = 32, Height = 32, CornerRadius = new CornerRadius(6),
@@ -577,7 +560,6 @@ namespace RhinoSniff.Windows
                 Grid.SetColumn(ic, 0);
                 grid.Children.Add(ic);
 
-
                 var textSp = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
                 var nameTb = new TextBlock { Text = name, FontSize = 12, FontWeight = FontWeights.SemiBold };
                 nameTb.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
@@ -587,7 +569,6 @@ namespace RhinoSniff.Windows
                 textSp.Children.Add(descTb);
                 Grid.SetColumn(textSp, 1);
                 grid.Children.Add(textSp);
-
 
                 var check = new PackIcon { Kind = PackIconKind.CheckCircle, Width = 18, Height = 18, VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed };
                 check.SetResourceReference(PackIcon.ForegroundProperty, token);
@@ -616,7 +597,6 @@ namespace RhinoSniff.Windows
                     _ => "Divider"
                 };
                 card.SetResourceReference(Border.BorderBrushProperty, sel ? token : "Divider");
-
 
                 var grid = (Grid)card.Child;
                 var check = grid.Children.OfType<PackIcon>().FirstOrDefault();
@@ -692,7 +672,6 @@ namespace RhinoSniff.Windows
 
         private void BuildReview()
         {
-
             if (string.IsNullOrWhiteSpace(RuleNameInput.Text))
             {
                 if (_editSource != null)
@@ -802,8 +781,6 @@ namespace RhinoSniff.Windows
             CreatedRule = new TrafficRule
             {
                 Name = name,
-
-
                 Enabled = _editSource?.Enabled ?? true,
                 TargetMode = _targetMode,
                 TargetIPs = new List<string>(_targetIPs),
@@ -843,7 +820,6 @@ namespace RhinoSniff.Windows
                 int stepNum = i + 1;
                 bool completed = stepNum < currentStep;
                 bool active = stepNum == currentStep;
-
 
                 var circle = new Border
                 {
@@ -895,7 +871,6 @@ namespace RhinoSniff.Windows
                 stepPanel.Children.Add(label);
 
                 sp.Children.Add(stepPanel);
-
 
                 if (i < steps.Length - 1)
                 {
@@ -956,7 +931,6 @@ namespace RhinoSniff.Windows
 
         private void Shake()
         {
-
             var transform = new TranslateTransform();
             this.RenderTransform = transform;
             var anim = new System.Windows.Media.Animation.DoubleAnimation

@@ -11,7 +11,6 @@
         iOS,
         Server,
 
-
         PS3,
         PS4,
         PS5,
@@ -19,7 +18,6 @@
         XboxOne,
         XboxSeriesX
     }
-
 
     public enum FilterCategory
     {
@@ -31,9 +29,7 @@
 
     public enum IspFilterBehavior
     {
-
         Hide,
-
         Dim
     }
 }

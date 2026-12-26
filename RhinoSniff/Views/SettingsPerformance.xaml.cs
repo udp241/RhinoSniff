@@ -6,8 +6,6 @@ using RhinoSniff.Windows;
 
 namespace RhinoSniff.Views
 {
-
-
     public partial class SettingsPerformance : UserControl
     {
         private readonly MainWindow _host;
@@ -49,7 +47,6 @@ namespace RhinoSniff.Views
             catch { }
         }
 
-
         private void ApplyMaxPackets(int v, bool fromSlider)
         {
             v = Clamp(v, MaxPacketsMin, MaxPacketsMax);
@@ -84,7 +81,6 @@ namespace RhinoSniff.Views
             ApplyMaxPackets(Globals.Settings.MaxPacketsInMemory - MaxPacketsStep, false);
         private void MaxPacketsPlus_Click(object sender, RoutedEventArgs e) =>
             ApplyMaxPackets(Globals.Settings.MaxPacketsInMemory + MaxPacketsStep, false);
-
 
         private void ApplyBuffer(int v, bool fromSlider)
         {

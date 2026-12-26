@@ -21,7 +21,6 @@ namespace RhinoSniff.Views
         private readonly BindingList<ushort> _portBoxSource = new(Globals.Settings.Ports);
         private readonly BindingList<CustomFilter> _customFilterSource = new();
 
-
         private enum Tab { Active, MyFilters, Community }
         private Tab _currentTab = Tab.Active;
 
@@ -32,12 +31,10 @@ namespace RhinoSniff.Views
             _host = host;
             InitializeComponent();
 
-
             PortListBox.ItemsSource = _portBoxSource;
             InvertPortFilterToggle.IsChecked = Globals.Settings.PortsInverse;
             InvertPortFilterToggle.Checked += (_, _) => SaveSettings();
             InvertPortFilterToggle.Unchecked += (_, _) => SaveSettings();
-
 
             ShowUdpToggle.IsChecked = Globals.Settings.ShowUdpPackets;
             ShowTcpToggle.IsChecked = Globals.Settings.ShowTcpPackets;
@@ -45,7 +42,6 @@ namespace RhinoSniff.Views
             ShowUdpToggle.Unchecked += PacketTypeToggle_Changed;
             ShowTcpToggle.Checked += PacketTypeToggle_Changed;
             ShowTcpToggle.Unchecked += PacketTypeToggle_Changed;
-
 
             OtherInfoToggle.IsChecked = Globals.Settings.ShowOtherInfoTab;
             OtherInfoToggle.Checked += OtherInfoToggle_Changed;
@@ -63,7 +59,6 @@ namespace RhinoSniff.Views
                 SaveSettings();
             };
 
-
             foreach (var cf in Globals.Settings.CustomFilters) _customFilterSource.Add(cf);
             CustomFilterListBox.ItemsSource = _customFilterSource;
 
@@ -72,7 +67,6 @@ namespace RhinoSniff.Views
             StyleTab(CommunityTab, false);
             RenderCards();
         }
-
 
         private void TabClick(object sender, RoutedEventArgs e)
         {
@@ -102,7 +96,6 @@ namespace RhinoSniff.Views
                 t.SetResourceReference(Control.BorderBrushProperty, "CardBorder");
             }
         }
-
 
         private void RenderCards()
         {
@@ -177,7 +170,6 @@ namespace RhinoSniff.Views
                 CardsHost.Items.Add(BuildPresetCard(m));
         }
 
-
         private Border BuildPresetCard(FilterMeta m)
         {
             var isEnabled = (Globals.Settings.ActiveGameFilters ?? new()).Contains(m.Preset);
@@ -222,7 +214,6 @@ namespace RhinoSniff.Views
             card.Child = outer;
             return card;
         }
-
 
         private Border BuildUserCard(UserFilter uf, bool showActions)
         {
@@ -273,7 +264,6 @@ namespace RhinoSniff.Views
             return card;
         }
 
-
         private Border BuildCreateFilterCard()
         {
             var border = new Border
@@ -289,7 +279,6 @@ namespace RhinoSniff.Views
             border.MouseLeftButtonUp += CreateFilterCard_Click;
 
             var grid = new Grid();
-
             grid.Children.Add(new System.Windows.Shapes.Rectangle
             {
                 Stroke = (Brush)FindResource("CardBorder"),
@@ -322,7 +311,6 @@ namespace RhinoSniff.Views
             return border;
         }
 
-
         private Border BuildCardHeader(Color a, Color b, bool isActive, FilterAction action,
             bool isUserFilter, UserFilter userFilter)
         {
@@ -334,7 +322,6 @@ namespace RhinoSniff.Views
             };
             var grid = new Grid();
 
-
             grid.Children.Add(new PackIcon
             {
                 Kind = PackIconKind.ControllerClassicOutline,
@@ -344,7 +331,6 @@ namespace RhinoSniff.Views
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
             });
-
 
             if (isActive)
             {
@@ -382,7 +368,6 @@ namespace RhinoSniff.Views
                 grid.Children.Add(badge);
             }
 
-
             var thumbs = new Border
             {
                 Background = new SolidColorBrush(Color.FromArgb(0x66, 0x00, 0x00, 0x00)),
@@ -418,7 +403,6 @@ namespace RhinoSniff.Views
         private void AttachUserCardActionButtons(Border header, UserFilter uf)
         {
             if (header.Child is not Grid grid) return;
-
 
             var actions = new StackPanel
             {
@@ -517,10 +501,8 @@ namespace RhinoSniff.Views
             return pill;
         }
 
-
         private void PresetCard_Click(object sender, MouseButtonEventArgs e)
         {
-
             if (e.OriginalSource is Button) return;
             if (sender is not Border b || b.Tag is not FilterPreset preset) return;
             var meta = FilterRegistry.Get(preset);
@@ -638,7 +620,6 @@ namespace RhinoSniff.Views
             SaveSettings();
         }
 
-
         private void AddPort_Click(object sender, RoutedEventArgs e) => AddPortFromInput();
 
         private void PortInput_KeyDown(object sender, KeyEventArgs e)
@@ -668,7 +649,6 @@ namespace RhinoSniff.Views
                 PortListBox.SelectedItem.ToString().CopyToClipboard();
         }
 
-
         private void AddCustomFilter_Click(object sender, RoutedEventArgs e)
         {
             var name = CustomNameBox.Text?.Trim();
@@ -692,7 +672,6 @@ namespace RhinoSniff.Views
             Globals.Settings.CustomFilters.Remove(cf);
             SaveSettings();
         }
-
 
         private static FilterAction GetAction(FilterPreset preset)
         {

@@ -15,13 +15,12 @@
             Background="{DynamicResource CardBg}">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" /> <!-- header -->
-                <RowDefinition Height="Auto" /> <!-- step indicator -->
-                <RowDefinition Height="*" />    <!-- body (scrolls) -->
-                <RowDefinition Height="Auto" /> <!-- footer -->
+                <RowDefinition Height="Auto" /> 
+                <RowDefinition Height="Auto" /> 
+                <RowDefinition Height="*" />    
+                <RowDefinition Height="Auto" /> 
             </Grid.RowDefinitions>
 
-            <!-- ═══ HEADER ═══════════════════════════════════════════════════ -->
             <Border Grid.Row="0" Padding="24,18,24,14"
                     BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1">
                 <Grid>
@@ -43,7 +42,6 @@
                 </Grid>
             </Border>
 
-            <!-- ═══ STEP INDICATOR ══════════════════════════════════════════ -->
             <Border Grid.Row="1" Padding="24,14,24,12">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                     <Border x:Name="StepDot1" Width="24" Height="24" CornerRadius="12"
@@ -73,12 +71,8 @@
                 </StackPanel>
             </Border>
 
-            <!-- ═══ BODY ═════════════════════════════════════════════════════ -->
-            <!-- Padding on the inner Grid (Margin) rather than ScrollViewer — avoids scrollbar
-                 eating into right padding, and gives consistent inset across all wizard steps. -->
             <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="0">
                 <Grid Margin="24,14,24,18">
-                    <!-- ─── Step 1a: Source chooser ─── -->
                     <StackPanel x:Name="PanelStep1a" Visibility="Visible">
                         <TextBlock Text="Choose filter type" FontSize="14" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimary}" />
@@ -87,7 +81,6 @@
                                    Foreground="{DynamicResource TextMuted}" />
 
                         <UniformGrid Columns="2">
-                            <!-- Local -->
                             <Border x:Name="SourceLocalBtn" Margin="0,0,6,0" Padding="16,14"
                                     CornerRadius="8" Cursor="Hand"
                                     Background="{DynamicResource InputBg}"
@@ -111,7 +104,6 @@
                                 </StackPanel>
                             </Border>
 
-                            <!-- Cloud -->
                             <Border x:Name="SourceCloudBtn" Margin="6,0,0,0" Padding="16,14"
                                     CornerRadius="8" Cursor="Hand"
                                     Background="{DynamicResource InputBg}"
@@ -137,7 +129,6 @@
                         </UniformGrid>
                     </StackPanel>
 
-                    <!-- ─── Step 1b-Local: Local filter form ─── -->
                     <StackPanel x:Name="PanelStep1bLocal" Visibility="Collapsed">
                         <Border Padding="12,8" CornerRadius="6" Margin="0,0,0,14"
                                 Background="{DynamicResource InputBg}">
@@ -323,7 +314,6 @@
                                    FontSize="10" Foreground="{DynamicResource TextMuted}" Margin="0,4,0,0" />
                     </StackPanel>
 
-                    <!-- ─── Step 1b-Cloud: Cloud filter form ─── -->
                     <StackPanel x:Name="PanelStep1bCloud" Visibility="Collapsed">
                         <TextBlock Text="Game (IGDB)" FontSize="11"
                                    Foreground="{DynamicResource TextPrimary}" />
@@ -540,7 +530,6 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <!-- ─── Step 2: Action ─── -->
                     <StackPanel x:Name="PanelStep2" Visibility="Collapsed">
                         <TextBlock Text="What should happen when traffic matches?" FontSize="14" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimary}" />
@@ -548,7 +537,6 @@
                                    FontSize="11" Margin="0,4,0,16"
                                    Foreground="{DynamicResource TextMuted}" />
                         <UniformGrid Columns="2">
-                            <!-- Highlight -->
                             <Border x:Name="ActionHighlightBtn" Margin="0,0,6,0" Padding="16,18"
                                     CornerRadius="8" Cursor="Hand"
                                     Background="{DynamicResource InputBg}"
@@ -572,7 +560,6 @@
                                                Foreground="{DynamicResource TextMuted}" />
                                 </StackPanel>
                             </Border>
-                            <!-- Discard -->
                             <Border x:Name="ActionDiscardBtn" Margin="6,0,0,0" Padding="16,18"
                                     CornerRadius="8" Cursor="Hand"
                                     Background="{DynamicResource InputBg}"
@@ -599,7 +586,6 @@
                         </UniformGrid>
                     </StackPanel>
 
-                    <!-- ─── Step 3: Review ─── -->
                     <StackPanel x:Name="PanelStep3" Visibility="Collapsed">
                         <TextBlock Text="Review &amp; Save" FontSize="14" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,14" />
@@ -612,7 +598,6 @@
                 </Grid>
             </ScrollViewer>
 
-            <!-- ═══ FOOTER ═══════════════════════════════════════════════════ -->
             <Border Grid.Row="3" Padding="24,14" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0">
                 <Grid>
                     <Button x:Name="BackBtn" Content="Back" HorizontalAlignment="Left"

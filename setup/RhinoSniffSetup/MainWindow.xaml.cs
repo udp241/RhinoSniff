@@ -54,7 +54,6 @@ namespace RhinoSniffSetup
             }
         }
 
-
         private void StartBlobDrift()
         {
             AnimateTranslate(Blob1T, 60, 50, 14);
@@ -132,7 +131,6 @@ namespace RhinoSniffSetup
             _particleTimer.Start();
         }
 
-
         private void TitleBar_Drag(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
             if (e.ButtonState == System.Windows.Input.MouseButtonState.Pressed && !_busy)
@@ -156,14 +154,12 @@ namespace RhinoSniffSetup
                 PathBox.Text = System.IO.Path.Combine(dlg.SelectedPath, "RhinoSniff");
         }
 
-
         private async void Action_Click(object sender, RoutedEventArgs e)
         {
             if (_busy) return;
 
             if (_done)
             {
-
                 if (!_uninstall && !string.IsNullOrEmpty(_exePathAfterInstall) && File.Exists(_exePathAfterInstall))
                     TryLaunch(_exePathAfterInstall);
                 Close();
@@ -225,7 +221,7 @@ namespace RhinoSniffSetup
         private void TryLaunch(string exe)
         {
             try { Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true }); }
-            catch {  }
+            catch { }
         }
     }
 }

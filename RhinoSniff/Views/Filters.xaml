@@ -32,7 +32,6 @@
                             CornerRadius="4" MaxHeight="280">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel x:Name="FilterCheckboxPanel">
-                                <!-- Header row -->
                                 <Grid Margin="0,4,0,4">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="28" />
@@ -48,7 +47,6 @@
                         </ScrollViewer>
                     </Border>
 
-                    <!-- ISP filter -->
                     <TextBlock Margin="15,5,20,5"
                                HorizontalAlignment="Left"
                                VerticalAlignment="Top"
@@ -65,7 +63,6 @@
                              Style="{StaticResource MaterialDesignFloatingHintTextBox}"
                              TextChanged="IspFilter_TextChanged" />
 
-                    <!-- Console IP Filter -->
                     <TextBlock Margin="15,5,20,5"
                                HorizontalAlignment="Left"
                                VerticalAlignment="Top"
@@ -82,7 +79,6 @@
                              Style="{StaticResource MaterialDesignFloatingHintTextBox}"
                              TextChanged="ConsoleIpFilter_TextChanged" />
 
-                    <!-- Interface options -->
                     <TextBlock Margin="15,10,20,5"
                                HorizontalAlignment="Left"
                                VerticalAlignment="Top"
@@ -105,7 +101,6 @@
                                    Text="Auto Remove Inactive IPs From Results" />
                     </StackPanel>
 
-                    <!-- Packet Types -->
                     <TextBlock Margin="15,10,20,5"
                                HorizontalAlignment="Left"
                                VerticalAlignment="Top"
@@ -126,7 +121,6 @@
                                   Content="Show TCP Packets" />
                     </StackPanel>
 
-                    <!-- Custom Filters section -->
                     <TextBlock Margin="15,15,20,5"
                                HorizontalAlignment="Left"
                                VerticalAlignment="Top"
@@ -189,7 +183,6 @@
                         </ListBox.ContextMenu>
                     </ListBox>
 
-                    <!-- Port blacklist section (existing) -->
                     <TextBlock Margin="15,5,20,10"
                                HorizontalAlignment="Left"
                                VerticalAlignment="Top"

@@ -18,7 +18,6 @@ namespace RhinoSniff.Views
     {
         private readonly MainWindow _host;
 
-
         private static readonly (string Title, string Icon, (HotkeyAction Action, string Label)[] Items)[] Categories =
         {
             ("PACKET CAPTURE", "Play", new[]
@@ -174,7 +173,6 @@ namespace RhinoSniff.Views
             if (sender is not TextBox tb || tb.Tag is not HotkeyAction action) return;
             e.Handled = true;
 
-
             if (e.Key == Key.Back || e.Key == Key.Delete || e.Key == Key.Escape)
             {
                 Globals.Settings.Hotkeys[action] = new HotkeyBinding();
@@ -182,7 +180,6 @@ namespace RhinoSniff.Views
                 await PersistAndReapply(action);
                 return;
             }
-
 
             if (e.Key is Key.LeftCtrl or Key.RightCtrl
                 or Key.LeftShift or Key.RightShift
@@ -218,7 +215,6 @@ namespace RhinoSniff.Views
         {
             await Globals.Container.GetInstance<IServerSettings>().UpdateSettingsAsync();
             UpdateBoundCount();
-
 
             var mgr = _host?.Hotkeys;
             if (mgr == null) return;

@@ -14,15 +14,12 @@ namespace RhinoSniff.Views
 {
     public partial class GeoIpLookup : UserControl
     {
-
-
         private static readonly HttpClient _http = DohHttp.CreateClient(TimeSpan.FromSeconds(12));
 
         public GeoIpLookup()
         {
             InitializeComponent();
         }
-
 
         public void PrefillIpAndLookup(string ip)
         {
@@ -53,7 +50,6 @@ namespace RhinoSniff.Views
 
             try
             {
-
                 var url = $"http://ip-api.com/json/{ip}?fields=66846719";
                 using var resp = await _http.GetAsync(url);
 

@@ -4,7 +4,6 @@ using System.Net.NetworkInformation;
 
 namespace RhinoSniff.Models;
 
-
 public class ArpTarget
 {
     public IPAddress Ip { get; set; }
@@ -19,11 +18,9 @@ public struct ArpDevice
 
     public PhysicalAddress SourcePhysicalAddress { init; get; }
 
-
     public IPAddress TargetLocalAddress { get; init; }
 
     public PhysicalAddress TargetPhysicalAddress { init; get; }
-
 
     public List<ArpTarget> Targets { get; init; }
 }

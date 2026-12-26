@@ -33,14 +33,11 @@ namespace RhinoSniff.Windows
                             bg.BeginInit();
                             bg.UriSource = uri;
                             bg.EndInit();
-
-
                         }
                     }
                 }
                 catch (Exception)
                 {
-
                 }
             }
 
@@ -114,7 +111,7 @@ namespace RhinoSniff.Windows
         private void Window_Closing(object sender, CancelEventArgs e)
         {
             if (closeStoryBoardCompleted) return;
-
+            
             var sb = FindResource("CloseAnim") as BeginStoryboard;
             sb?.Storyboard.Begin();
             e.Cancel = true;

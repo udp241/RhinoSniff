@@ -15,12 +15,11 @@
             Background="{DynamicResource CardBg}">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" /><!-- title bar -->
-                <RowDefinition Height="*" />   <!-- body -->
-                <RowDefinition Height="Auto" /><!-- footer -->
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />   
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- ═══ TITLE BAR ════════════════════════════════════════════ -->
             <Border Grid.Row="0" Padding="20,16,20,12"
                     BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1">
                 <Grid>
@@ -37,16 +36,13 @@
                 </Grid>
             </Border>
 
-            <!-- ═══ BODY ═════════════════════════════════════════════════ -->
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
                           Padding="20,16">
                 <Grid>
-                    <!-- Step 0: Mode Selection -->
                     <StackPanel x:Name="PanelModeSelect" Visibility="Visible">
                         <TextBlock Text="How do you want to create this rule?" FontSize="13" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,14" />
                         <UniformGrid Columns="2" Margin="0,0,0,0">
-                            <!-- Custom -->
                             <Border x:Name="ModeCustomBtn" Margin="0,0,6,0" Padding="14,12"
                                     CornerRadius="6" Cursor="Hand"
                                     BorderThickness="1" MouseLeftButtonDown="ModeCustom_Click">
@@ -58,7 +54,6 @@
                                                Foreground="{DynamicResource TextFaint}" Margin="0,4,0,0" />
                                 </StackPanel>
                             </Border>
-                            <!-- Filters -->
                             <Border x:Name="ModeFilterBtn" Margin="6,0,0,0" Padding="14,12"
                                     CornerRadius="6" Cursor="Hand"
                                     BorderThickness="1" MouseLeftButtonDown="ModeFilter_Click">
@@ -73,15 +68,12 @@
                         </UniformGrid>
                     </StackPanel>
 
-                    <!-- Step 1a: Target (Custom) -->
                     <StackPanel x:Name="PanelTargetCustom" Visibility="Collapsed">
-                        <!-- Stepper -->
                         <ContentControl x:Name="StepperHost1" Margin="0,0,0,16" />
 
                         <TextBlock Text="What would you like to target?" FontSize="13" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,10" />
 
-                        <!-- All Traffic / Specific IPs -->
                         <UniformGrid Columns="2" Margin="0,0,0,10">
                             <Border x:Name="TargetAllBtn" Margin="0,0,6,0" Padding="10,8"
                                     CornerRadius="6" Cursor="Hand" BorderThickness="2"
@@ -115,11 +107,9 @@
                             </Border>
                         </UniformGrid>
 
-                        <!-- IP input (only visible when Specific IPs selected) -->
                         <StackPanel x:Name="IpInputPanel" Visibility="Collapsed" Margin="0,0,0,10">
                             <TextBlock Text="Target IP Addresses" FontSize="11" FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,6" />
-                            <!-- IP pills -->
                             <WrapPanel x:Name="IpPillsPanel" Margin="0,0,0,4" />
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -142,17 +132,14 @@
                             </Grid>
                         </StackPanel>
 
-                        <!-- Protocol -->
                         <TextBlock Text="Protocol" FontSize="11" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,6" />
                         <UniformGrid x:Name="ProtocolBar" Columns="3" Margin="0,0,0,10" />
 
-                        <!-- Direction -->
                         <TextBlock Text="Direction" FontSize="11" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,6" />
                         <UniformGrid x:Name="DirectionBar" Columns="3" Margin="0,0,0,10" />
 
-                        <!-- Ports -->
                         <TextBlock FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,6">
                             <Run Text="Ports " FontWeight="SemiBold" /><Run Text="(optional - leave empty for all)" />
                         </TextBlock>
@@ -180,7 +167,6 @@
                                    FontSize="10" Foreground="{DynamicResource TextFaint}" Margin="0,4,0,0" />
                     </StackPanel>
 
-                    <!-- Step 1b: Filter Selection -->
                     <StackPanel x:Name="PanelTargetFilter" Visibility="Collapsed">
                         <TextBlock Text="Select a filter" FontSize="13" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,8" />
@@ -191,7 +177,6 @@
                             </TextBlock>
                         </Border>
 
-                        <!-- My Filters tab + search (Official removed - no community filter system) -->
                         <Grid Margin="0,0,0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -209,13 +194,11 @@
                                      BorderBrush="{DynamicResource Divider}" />
                         </Grid>
 
-                        <!-- Filter cards list -->
                         <ScrollViewer MaxHeight="280" VerticalScrollBarVisibility="Auto">
                             <StackPanel x:Name="FilterCardList" />
                         </ScrollViewer>
                     </StackPanel>
 
-                    <!-- Step 2: Action Selection -->
                     <StackPanel x:Name="PanelAction" Visibility="Collapsed">
                         <ContentControl x:Name="StepperHost2" Margin="0,0,0,16" />
                         <TextBlock Text="What action should be applied?" FontSize="13" FontWeight="SemiBold"
@@ -223,13 +206,11 @@
                         <StackPanel x:Name="ActionCardList" />
                     </StackPanel>
 
-                    <!-- Step 3: Settings -->
                     <StackPanel x:Name="PanelSettings" Visibility="Collapsed">
                         <ContentControl x:Name="StepperHost3" Margin="0,0,0,16" />
                         <TextBlock Text="Configure settings" FontSize="13" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,14" />
 
-                        <!-- Probability -->
                         <Grid Margin="0,0,0,4">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -249,7 +230,6 @@
                         <TextBlock Text="Chance to apply action to each packet" FontSize="10"
                                    Foreground="{DynamicResource TextFaint}" Margin="0,0,0,12" />
 
-                        <!-- Burst Mode -->
                         <Border CornerRadius="6" Padding="12,8" Margin="0,0,0,8"
                                 Background="{DynamicResource InputBg}">
                             <Grid>
@@ -270,7 +250,6 @@
                             </Grid>
                         </Border>
 
-                        <!-- Burst ON/OFF sliders (shown when burst enabled) -->
                         <StackPanel x:Name="BurstPanel" Visibility="Collapsed">
                             <Grid Margin="0,0,0,4">
                                 <Grid.ColumnDefinitions>
@@ -308,7 +287,6 @@
                             </Grid>
                         </StackPanel>
 
-                        <!-- Action-specific: Delay + Jitter (Lag) -->
                         <StackPanel x:Name="LagPanel" Visibility="Collapsed">
                             <Grid Margin="0,0,0,4">
                                 <Grid.ColumnDefinitions>
@@ -346,7 +324,6 @@
                             </Grid>
                         </StackPanel>
 
-                        <!-- Action-specific: Rate Limit (Throttle) -->
                         <StackPanel x:Name="ThrottlePanel" Visibility="Collapsed">
                             <Grid Margin="0,0,0,4">
                                 <Grid.ColumnDefinitions>
@@ -366,7 +343,6 @@
                                     ValueChanged="Rate_Changed" Margin="0,0,0,10" />
                         </StackPanel>
 
-                        <!-- Action-specific: Reorder % + Window (Reorder) -->
                         <StackPanel x:Name="ReorderPanel" Visibility="Collapsed">
                             <Grid Margin="0,0,0,4">
                                 <Grid.ColumnDefinitions>
@@ -404,7 +380,6 @@
                             </Grid>
                         </StackPanel>
 
-                        <!-- Action-specific: Duplicate % + Delay (Duplicate) -->
                         <StackPanel x:Name="DuplicatePanel" Visibility="Collapsed">
                             <Grid Margin="0,0,0,4">
                                 <Grid.ColumnDefinitions>
@@ -443,13 +418,11 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <!-- Step 4: Review -->
                     <StackPanel x:Name="PanelReview" Visibility="Collapsed">
                         <ContentControl x:Name="StepperHost4" Margin="0,0,0,16" />
                         <TextBlock Text="Review your rule" FontSize="13" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,10" />
 
-                        <!-- Rule Name -->
                         <TextBlock FontSize="11" Margin="0,0,0,4">
                             <Run Text="Rule Name " FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" /><Run Text="*" Foreground="{DynamicResource ActionDrop}" />
                         </TextBlock>
@@ -459,7 +432,6 @@
                                  Foreground="{DynamicResource TextPrimary}"
                                  BorderBrush="{DynamicResource Divider}" />
 
-                        <!-- Summary table -->
                         <Border CornerRadius="6" BorderThickness="1"
                                 BorderBrush="{DynamicResource Divider}" Padding="0">
                             <StackPanel x:Name="ReviewTable" />
@@ -468,7 +440,6 @@
                 </Grid>
             </ScrollViewer>
 
-            <!-- ═══ FOOTER ═══════════════════════════════════════════════ -->
             <Border Grid.Row="2" Padding="20,12"
                     BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0">
                 <Grid>
@@ -478,7 +449,6 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <!-- Cancel / Back -->
                     <StackPanel Grid.Column="0" Orientation="Horizontal">
                         <Button x:Name="CancelBtn" Content="Cancel" Height="30" Padding="12,0"
                                 Cursor="Hand" Click="Cancel_Click"
@@ -500,7 +470,6 @@
                         </Button>
                     </StackPanel>
 
-                    <!-- Next / Create Rule -->
                     <StackPanel Grid.Column="2" Orientation="Horizontal">
                         <Button x:Name="NextBtn" Height="30" Padding="12,0" Cursor="Hand"
                                 Click="Next_Click" Visibility="Collapsed"

@@ -58,7 +58,6 @@ namespace RhinoSniff.Views
             CurrentSsidText.Text = string.IsNullOrWhiteSpace(status.Ssid) ? "—" : status.Ssid;
             ClientCountText.Text = status.ClientCount.ToString();
 
-
             if (string.IsNullOrEmpty(SsidInput.Text)) SsidInput.Text = status.Ssid ?? "";
             if (string.IsNullOrEmpty(PassInput.Password) && string.IsNullOrEmpty(PassInputVisible.Text))
             {
@@ -137,7 +136,6 @@ namespace RhinoSniff.Views
             }
             else
             {
-
                 var ssid = (SsidInput.Text ?? "").Trim();
                 var pass = CurrentPassphrase() ?? "";
                 if (!string.IsNullOrEmpty(ssid) && (ssid != status.Ssid || pass != status.Passphrase))
@@ -162,7 +160,6 @@ namespace RhinoSniff.Views
             _adapters.Clear();
             var list = await IcsManager.ListAsync();
 
-
             var comboItems = list.Select(a => new { a.Name, a.Guid, a.Description, Display = $"{a.Name} — {a.Description}" }).ToList();
             var priorPublicGuid = (PublicAdapterCombo.SelectedItem as dynamic)?.Guid as string;
             var priorPrivateGuid = (PrivateAdapterCombo.SelectedItem as dynamic)?.Guid as string;
@@ -173,7 +170,6 @@ namespace RhinoSniff.Views
             PrivateAdapterCombo.DisplayMemberPath = "Display";
             PublicAdapterCombo.ItemsSource = comboItems;
             PrivateAdapterCombo.ItemsSource = comboItems;
-
 
             var currentPublic = list.FirstOrDefault(a => a.SharingEnabled && a.SharingRole == 0)?.Guid;
             var currentPrivate = list.FirstOrDefault(a => a.SharingEnabled && a.SharingRole == 1)?.Guid;

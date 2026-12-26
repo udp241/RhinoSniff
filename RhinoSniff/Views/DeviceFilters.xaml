@@ -13,7 +13,6 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Header -->
         <Border Grid.Row="0" Background="{DynamicResource AppBg}" Padding="14,10"
                 BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1">
             <Grid>
@@ -36,7 +35,6 @@
             </Grid>
         </Border>
 
-        <!-- Body -->
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="14,14,14,20">
             <StackPanel>
                 <Border Background="{DynamicResource CardBg}"

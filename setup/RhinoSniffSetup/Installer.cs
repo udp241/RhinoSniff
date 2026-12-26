@@ -35,7 +35,6 @@ namespace RhinoSniffSetup
 
         private static string SetupDir => Path.GetDirectoryName(SetupExePath);
 
-
         public static void Install(string targetDir, IProgress<InstallProgress> progress)
         {
             if (string.IsNullOrWhiteSpace(targetDir))
@@ -43,7 +42,6 @@ namespace RhinoSniffSetup
 
             Report(progress, 0.04, "Preparing files...");
             Directory.CreateDirectory(targetDir);
-
 
             using (Stream payloadStream = OpenPayload())
             using (var zip = new ZipArchive(payloadStream, ZipArchiveMode.Read))
@@ -54,7 +52,6 @@ namespace RhinoSniffSetup
                 {
                     i++;
                     string destPath = Path.GetFullPath(Path.Combine(targetDir, entry.FullName));
-
                     if (!destPath.StartsWith(Path.GetFullPath(targetDir), StringComparison.OrdinalIgnoreCase))
                         continue;
 
@@ -71,13 +68,11 @@ namespace RhinoSniffSetup
                 }
             }
 
-
             Report(progress, 0.82, "Writing uninstaller...");
             string uninstaller = Path.Combine(targetDir, UninstallerName);
-            try { File.Copy(SetupExePath, uninstaller, overwrite: true); } catch {  }
+            try { File.Copy(SetupExePath, uninstaller, overwrite: true); } catch { }
 
             string appExe = Path.Combine(targetDir, ExeName);
-
 
             Report(progress, 0.88, "Creating shortcuts...");
             TryCreateShortcut(
@@ -87,17 +82,14 @@ namespace RhinoSniffSetup
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), AppName + ".lnk"),
                 appExe, targetDir, "RhinoSniff");
 
-
             Report(progress, 0.94, "Registering uninstaller...");
             WriteUninstallKey(targetDir, appExe, uninstaller);
-
 
             Report(progress, 0.97, "Checking Npcap driver...");
             EnsureNpcap(progress);
 
             Report(progress, 1.0, "Done.");
         }
-
 
         private static Stream OpenPayload()
         {
@@ -129,7 +121,6 @@ namespace RhinoSniffSetup
         {
             if (IsNpcapInstalled()) return;
 
-
             Stream embedded = Assembly.GetExecutingAssembly().GetManifestResourceStream("npcap.exe");
             if (embedded != null)
             {
@@ -141,14 +132,12 @@ namespace RhinoSniffSetup
                 return;
             }
 
-
             string beside = Directory.GetFiles(SetupDir, "npcap*.exe").FirstOrDefault();
             if (beside != null)
             {
                 RunNpcap(beside, progress);
                 return;
             }
-
 
             Report(progress, 0.98, "Npcap needed - opening download page...");
             TryOpen("https://npcap.com/#download");
@@ -162,14 +151,13 @@ namespace RhinoSniffSetup
                 var p = Process.Start(new ProcessStartInfo(exePath) { UseShellExecute = true });
                 p?.WaitForExit();
             }
-            catch {  }
+            catch { }
         }
 
         private static void TryOpen(string url)
         {
             try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { }
         }
-
 
         public static string DetectInstallDir()
         {
@@ -183,7 +171,6 @@ namespace RhinoSniffSetup
                 }
             }
             catch { }
-
             return SetupDir;
         }
 
@@ -203,7 +190,6 @@ namespace RhinoSniffSetup
 
             Report(progress, 0.7, "Removing program files...");
 
-
             if (!string.IsNullOrEmpty(installDir) && Directory.Exists(installDir))
             {
                 string cmd = "/c timeout /t 2 /nobreak >nul & rmdir /s /q \"" + installDir + "\"";
@@ -220,7 +206,6 @@ namespace RhinoSniffSetup
             }
             Report(progress, 1.0, "Done.");
         }
-
 
         private static void Report(IProgress<InstallProgress> p, double pct, string msg)
             => p?.Report(new InstallProgress(pct, msg));
@@ -239,7 +224,7 @@ namespace RhinoSniffSetup
                 sc.Description = description;
                 sc.Save();
             }
-            catch {  }
+            catch { }
         }
 
         private static void TryDelete(string path)
@@ -273,7 +258,7 @@ namespace RhinoSniffSetup
                     catch { }
                 }
             }
-            catch {  }
+            catch { }
         }
 
         private static long DirSize(DirectoryInfo d)

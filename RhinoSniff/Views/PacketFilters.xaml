@@ -14,7 +14,6 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!-- Content Header -->
             <Border Grid.Row="0" Background="{DynamicResource AppBg}" Padding="14,10"
                     BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1">
                 <Grid>
@@ -41,7 +40,6 @@
                 </Grid>
             </Border>
 
-            <!-- Tab row: Active / My Filters / Community Filters -->
             <Border Grid.Row="1" Background="{DynamicResource AppBg}" Padding="14,8"
                     BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1">
                 <StackPanel Orientation="Horizontal">
@@ -60,11 +58,9 @@
                 </StackPanel>
             </Border>
 
-            <!-- Scrollable body -->
             <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                           Padding="14,12,14,20">
                 <StackPanel>
-                    <!-- Empty state for Active tab -->
                     <Border x:Name="EmptyActiveCard" Visibility="Collapsed"
                             Background="Transparent" Padding="24" Margin="0,40,0,14">
                         <TextBlock Text="No active filters. Enable filters from My Filters or Community tabs."
@@ -81,7 +77,6 @@
                         </ItemsControl.ItemsPanel>
                     </ItemsControl>
 
-                    <!-- Side-by-side: Port Blacklist + Packet Types -->
                     <Grid Margin="0,18,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -89,7 +84,6 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
 
-                        <!-- Port blacklist card -->
                         <Border Grid.Column="0" Background="{DynamicResource CardBg}"
                                 BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
                                 CornerRadius="8" Padding="14">
@@ -162,7 +156,6 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- Packet types + misc card -->
                         <Border Grid.Column="2" Background="{DynamicResource CardBg}"
                                 BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
                                 CornerRadius="8" Padding="14">
@@ -206,7 +199,6 @@
                         </Border>
                     </Grid>
 
-                    <!-- Custom port-range filters -->
                     <Border Margin="0,14,0,0" Background="{DynamicResource CardBg}"
                             BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
                             CornerRadius="8" Padding="14">

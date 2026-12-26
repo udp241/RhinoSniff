@@ -8,7 +8,6 @@
              FontFamily="{DynamicResource AppFontFamily}"
              Background="{DynamicResource AppBg}">
     <UserControl.Resources>
-        <!-- Swatch tile button: no background, outlined, turns accent-bordered when IsSelected (Tag trick). -->
         <Style x:Key="AccentSwatchStyle" TargetType="Button">
             <Setter Property="Width" Value="140" />
             <Setter Property="Height" Value="72" />
@@ -46,7 +45,6 @@
             <TextBlock Text="Appearance" FontSize="15" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,14" />
 
-            <!-- Theme card -->
             <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
                     BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,0,12">
                 <StackPanel>
@@ -77,7 +75,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- Accent color card — preset swatches -->
             <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
                     BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,0,12">
                 <StackPanel>
@@ -96,7 +93,6 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <!-- 9 preset swatches (2 rows: 5 + 4). Tag=hex drives ApplyAccent. -->
                     <WrapPanel x:Name="AccentSwatchPanel" HorizontalAlignment="Left">
                         <Button x:Name="SwatchCyan"   Tag="#06B6D4" Click="AccentSwatch_Click" Style="{StaticResource AccentSwatchStyle}">
                             <StackPanel>
@@ -199,7 +195,6 @@
                         </Button>
                     </WrapPanel>
 
-                    <!-- Footer: saved-locally note + Reset to Default -->
                     <Border BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,1,0,0"
                             Margin="0,14,0,0" Padding="0,10,0,0">
                         <Grid>
@@ -224,7 +219,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- Font Family card (v2.9.2) -->
             <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
                     BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,0,12">
                 <StackPanel>
@@ -247,7 +241,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- Background card -->
             <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
                     BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,0,12">
                 <StackPanel>
@@ -275,7 +268,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- Reset Appearance -->
             <Button x:Name="ResetAppearanceButton" Height="36" HorizontalAlignment="Left" Padding="14,0"
                     Click="ResetAppearanceButton_Click"
                     Style="{StaticResource MaterialDesignOutlinedButton}">

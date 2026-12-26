@@ -24,7 +24,6 @@
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="14,14,14,20">
             <StackPanel>
 
-                <!-- Config card -->
                 <Border Background="{DynamicResource CardBg}"
                         BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
                         CornerRadius="8" Padding="16" Margin="0,0,0,14">
@@ -38,7 +37,6 @@
                                        Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
                         </StackPanel>
 
-                        <!-- Target + Protocol -->
                         <Grid Margin="0,0,0,10">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -60,7 +58,6 @@
                             </StackPanel>
                         </Grid>
 
-                        <!-- Port range -->
                         <Grid Margin="0,0,0,10">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -84,7 +81,6 @@
                             </StackPanel>
                         </Grid>
 
-                        <!-- Threads + Timeout steppers -->
                         <Grid Margin="0,0,0,10">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -153,7 +149,6 @@
                                    Visibility="Collapsed"
                                    Text="UDP shows only ports that actually responded. Silent services won't appear (open|filtered is dropped to avoid false positives)." />
 
-                        <!-- Run / Stop: stacked full-width, only one visible at a time -->
                         <Button x:Name="RunBtn" Click="Run_Click"
                                 Height="40" Cursor="Hand" HorizontalAlignment="Stretch"
                                 Background="{DynamicResource AccentTealDark}"
@@ -182,7 +177,6 @@
                             </StackPanel>
                         </Button>
 
-                        <!-- Finish state text right-aligned below button -->
                         <TextBlock x:Name="ScanStateText" Text=""
                                    Margin="0,6,0,0" FontSize="10" FontFamily="Consolas"
                                    Foreground="{DynamicResource TextMuted}"
@@ -198,7 +192,6 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Summary cards -->
                 <Grid Margin="0,0,0,14">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -252,7 +245,6 @@
                     </Border>
                 </Grid>
 
-                <!-- Results -->
                 <Border Background="{DynamicResource CardBg}"
                         BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
                         CornerRadius="8" Padding="0">
@@ -270,7 +262,6 @@
                                            FontSize="11" Foreground="{DynamicResource TextFaint}" />
                             </StackPanel>
                         </Border>
-                        <!-- Column header -->
                         <Grid x:Name="ResultsHeader" Margin="16,0,16,4" Visibility="Collapsed">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="80" />

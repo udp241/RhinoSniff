@@ -104,7 +104,6 @@ namespace RhinoSniff.Views
 
         private void NextToStep2_Click(object sender, RoutedEventArgs e)
         {
-
             if (!string.IsNullOrWhiteSpace(ManualGatewayBox.Text))
             {
                 if (!IPAddress.TryParse(ManualGatewayBox.Text.Trim(), out var manual))
@@ -123,20 +122,17 @@ namespace RhinoSniff.Views
                 return;
             }
 
-
             Step1Panel.Visibility = Visibility.Collapsed;
             Step2Panel.Visibility = Visibility.Visible;
             DeviceList.Visibility = Visibility.Visible;
             BottomControls.Visibility = Visibility.Visible;
             ConfirmedGatewayText.Text = _gatewayIp.ToString();
 
-
             Scan_Click(null, null);
         }
 
         private void BackToStep1_Click(object sender, RoutedEventArgs e)
         {
-
             _scanCts?.Cancel();
             Step2Panel.Visibility = Visibility.Collapsed;
             DeviceList.Visibility = Visibility.Collapsed;
@@ -158,11 +154,9 @@ namespace RhinoSniff.Views
                 ScanIcon.Kind = PackIconKind.Loading;
                 _scannedDevices.Clear();
 
-
                 await Task.Run(() => ReadArpTable(token), token);
 
                 if (token.IsCancellationRequested) return;
-
 
                 if (_scannedDevices.Count == 0)
                 {
@@ -187,7 +181,6 @@ namespace RhinoSniff.Views
                 });
             }
         }
-
 
         private void ReadArpTable(CancellationToken token)
         {
@@ -220,14 +213,12 @@ namespace RhinoSniff.Views
             }
         }
 
-
         private void PingSweepAndReRead(CancellationToken token)
         {
             try
             {
                 var subnet = string.Join(".", _gatewayIp.ToString().Split('.').Take(3));
                 var tasks = new List<Task>();
-
 
                 for (int i = 1; i <= 254; i++)
                 {
@@ -243,7 +234,6 @@ namespace RhinoSniff.Views
                         catch { }
                     }));
 
-
                     if (tasks.Count >= 20)
                     {
                         Task.WaitAll(tasks.ToArray());
@@ -254,7 +244,6 @@ namespace RhinoSniff.Views
                     Task.WaitAll(tasks.ToArray());
 
                 if (token.IsCancellationRequested) return;
-
 
                 ReadArpTable(token);
             }
@@ -288,7 +277,6 @@ namespace RhinoSniff.Views
                 var macStr = macMatch.Groups[0].Value.ToUpper();
                 if (macStr == "FF-FF-FF-FF-FF-FF") continue;
 
-
                 if (results.Any(d => d.IpAddress == ipStr)) continue;
 
                 results.Add(new ScannedDevice
@@ -299,7 +287,6 @@ namespace RhinoSniff.Views
                     RawIp = ip
                 });
             }
-
 
             if (results.Count > 0)
             {
@@ -348,7 +335,6 @@ namespace RhinoSniff.Views
                         RawIp = address
                     });
                 }
-
 
                 var item = _scannedDevices.FirstOrDefault(d => d.IpAddress == ipText);
                 if (item != null) DeviceList.SelectedItem = item;
@@ -428,10 +414,8 @@ namespace RhinoSniff.Views
         {
             try
             {
-
                 using var pinger = new Ping();
                 pinger.Send(ip, 1000);
-
 
                 var proc = new Process
                 {
@@ -471,7 +455,6 @@ namespace RhinoSniff.Views
             StatusBorder.Visibility = Visibility.Visible;
             StatusText.Text = text;
         }
-
 
         public void CancelScan()
         {

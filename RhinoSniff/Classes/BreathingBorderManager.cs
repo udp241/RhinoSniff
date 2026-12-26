@@ -8,15 +8,10 @@ using System.Windows.Threading;
 
 namespace RhinoSniff.Classes
 {
-
-
     public static class BreathingBorderManager
     {
-
-
         private const int CycleMs = 1800;
         private const int TickMs = 50;
-
 
         private const int DWMWA_BORDER_COLOR = 34;
 
@@ -31,7 +26,6 @@ namespace RhinoSniff.Classes
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool IsWindow(IntPtr hwnd);
 
-
         private sealed class Registered
         {
             public WeakReference<Window> WinRef;
@@ -43,11 +37,9 @@ namespace RhinoSniff.Classes
         private static readonly object _lock = new();
         private static DispatcherTimer _timer;
 
-
         private static Color _accent    = Color.FromRgb(0x00, 0x89, 0x7B);
         private static Color _dim       = Color.FromRgb(0x00, 0x44, 0x3D);
         private static Color _bright    = Color.FromRgb(0x80, 0xC4, 0xBD);
-
 
         private static readonly bool _isWin11 =
             Environment.OSVersion.Platform == PlatformID.Win32NT &&
@@ -66,10 +58,8 @@ namespace RhinoSniff.Classes
             }
             catch
             {
-
             }
         }
-
 
         public static void Register(Window window)
         {
@@ -83,7 +73,6 @@ namespace RhinoSniff.Classes
 
             lock (_lock)
             {
-
                 foreach (var r in _windows)
                     if (r.Hwnd == hwnd) return;
 
@@ -97,10 +86,8 @@ namespace RhinoSniff.Classes
                 StartTimerIfNeeded();
             }
 
-
             window.Closed += OnWindowClosed;
         }
-
 
         public static void Unregister(Window window)
         {
@@ -111,10 +98,8 @@ namespace RhinoSniff.Classes
             UnregisterHwnd(hwnd);
         }
 
-
         public static Color ComputeBreathColor(Window window)
         {
-
             if (window != null && !window.IsActive)
                 return _dim;
 
@@ -122,24 +107,19 @@ namespace RhinoSniff.Classes
             return Lerp(_dim, _bright, s);
         }
 
-
         public static Color ComputeFocusedBreathColor() => Lerp(_dim, _bright, SineValue01());
 
 
         private static double SineValue01()
         {
-
             long ms = (DateTime.UtcNow.Ticks / TimeSpan.TicksPerMillisecond) % CycleMs;
             double phase01 = (double)ms / CycleMs;
-
             return (Math.Sin(phase01 * 2.0 * Math.PI) + 1.0) * 0.5;
         }
 
         private static void RecomputeEndpoints(Color accent)
         {
             _accent = accent;
-
-
             _dim = Color.FromArgb(0xFF,
                 (byte)(accent.R * 0.5),
                 (byte)(accent.G * 0.5),
@@ -148,7 +128,6 @@ namespace RhinoSniff.Classes
                 (byte)(accent.R + (255 - accent.R) * 0.5),
                 (byte)(accent.G + (255 - accent.G) * 0.5),
                 (byte)(accent.B + (255 - accent.B) * 0.5));
-
 
             lock (_lock)
             {
@@ -188,11 +167,8 @@ namespace RhinoSniff.Classes
             _timer = null;
         }
 
-
         private static void OnTimerTick(object sender, EventArgs e)
         {
-
-
             if (!_isWin11) return;
 
             Color lit = Lerp(_dim, _bright, SineValue01());
@@ -233,7 +209,7 @@ namespace RhinoSniff.Classes
                 IntPtr hwnd = new WindowInteropHelper(w).Handle;
                 UnregisterHwnd(hwnd);
             }
-            catch {  }
+            catch { }
         }
 
         private static void UnregisterHwnd(IntPtr hwnd)

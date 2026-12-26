@@ -26,23 +26,18 @@ namespace RhinoSniff.Views
             _host = host;
             InitializeComponent();
 
-
             PortListBox.ItemsSource = portBoxSource;
             InvertPortFilterToggle.IsChecked = Globals.Settings.PortsInverse;
             InvertPortFilterToggle.Unchecked += (_, _) => { SaveSettings(); };
             InvertPortFilterToggle.Checked += (_, _) => { SaveSettings(); };
 
-
             IspFilterBox.Text = Globals.Settings.IspFilter ?? "";
 
-
             ConsoleIpFilterBox.Text = Globals.Settings.ConsoleIpFilter ?? "";
-
 
             OtherInfoToggle.IsChecked = Globals.Settings.ShowOtherInfoTab;
             OtherInfoToggle.Checked += OtherInfoToggle_Changed;
             OtherInfoToggle.Unchecked += OtherInfoToggle_Changed;
-
 
             ShowUdpToggle.IsChecked = Globals.Settings.ShowUdpPackets;
             ShowTcpToggle.IsChecked = Globals.Settings.ShowTcpPackets;
@@ -51,16 +46,13 @@ namespace RhinoSniff.Views
             ShowTcpToggle.Checked += PacketTypeToggle_Changed;
             ShowTcpToggle.Unchecked += PacketTypeToggle_Changed;
 
-
             AutoRemoveInactiveToggle.IsChecked = Globals.Settings.AutoRemoveInactive;
             AutoRemoveInactiveToggle.Checked += (_, _) => { Globals.Settings.AutoRemoveInactive = true; SaveSettings(); };
             AutoRemoveInactiveToggle.Unchecked += (_, _) => { Globals.Settings.AutoRemoveInactive = false; SaveSettings(); };
 
-
             foreach (var cf in Globals.Settings.CustomFilters)
                 customFilterSource.Add(cf);
             CustomFilterListBox.ItemsSource = customFilterSource;
-
 
             BuildFilterCheckboxes();
         }
@@ -68,7 +60,6 @@ namespace RhinoSniff.Views
         private void BuildFilterCheckboxes()
         {
             _suppressFilterChange = true;
-
             while (FilterCheckboxPanel.Children.Count > 1)
                 FilterCheckboxPanel.Children.RemoveAt(FilterCheckboxPanel.Children.Count - 1);
             filterCheckboxes.Clear();
@@ -221,7 +212,6 @@ namespace RhinoSniff.Views
             }
 
             Globals.Settings.ActiveGameFilters = active;
-
             Globals.Settings.Filter = FilterPreset.None;
             SaveSettings();
         }
@@ -229,13 +219,11 @@ namespace RhinoSniff.Views
         private void IspFilter_TextChanged(object sender, TextChangedEventArgs e)
         {
             Globals.Settings.IspFilter = IspFilterBox.Text?.Trim() ?? "";
-
         }
 
         private void ConsoleIpFilter_TextChanged(object sender, TextChangedEventArgs e)
         {
             Globals.Settings.ConsoleIpFilter = ConsoleIpFilterBox.Text?.Trim() ?? "";
-
         }
 
         private void OtherInfoToggle_Changed(object sender, RoutedEventArgs e)
@@ -301,7 +289,7 @@ namespace RhinoSniff.Views
                 return;
 
             if (!ushort.TryParse(PortText.Text, out var port) || portBoxSource.Contains(port)) return;
-
+            
             PortText.Text = string.Empty;
             portBoxSource.Add(port);
             SaveSettings();

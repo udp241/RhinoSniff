@@ -5,7 +5,6 @@ namespace RhinoSniffSetup
 {
     public partial class App : Application
     {
-
         public static bool UninstallMode { get; private set; }
 
         protected override void OnStartup(StartupEventArgs e)

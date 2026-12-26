@@ -38,7 +38,6 @@
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="14,14,14,20">
                 <StackPanel>
 
-                    <!-- Warning banner -->
                     <Border Background="{DynamicResource CardBg}"
                             BorderBrush="{DynamicResource StatusWarning}" BorderThickness="1"
                             CornerRadius="8" Padding="14,10" Margin="0,0,0,14">
@@ -53,12 +52,10 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- Config card -->
                     <Border Background="{DynamicResource CardBg}"
                             BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
                             CornerRadius="8" Padding="16" Margin="0,0,0,14">
                         <StackPanel>
-                            <!-- Target IP + Port + Source Port -->
                             <Grid Margin="0,0,0,10">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="2*" />
@@ -93,7 +90,6 @@
                                 </StackPanel>
                             </Grid>
 
-                            <!-- Protocol + Payload type -->
                             <Grid Margin="0,0,0,10">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
@@ -125,7 +121,6 @@
                                 </StackPanel>
                             </Grid>
 
-                            <!-- Payload textarea -->
                             <TextBlock Text="PAYLOAD" FontSize="9" FontWeight="Bold"
                                        Foreground="{DynamicResource TextFaint}" Margin="0,0,0,4" />
                             <TextBox x:Name="PayloadBox" MinHeight="90" AcceptsReturn="True"
@@ -137,7 +132,6 @@
                                      Style="{StaticResource MaterialDesignFloatingHintTextBox}"
                                      Margin="0,0,0,10" />
 
-                            <!-- Loop + count -->
                             <Grid Margin="0,0,0,10">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
@@ -168,7 +162,6 @@
                                 </StackPanel>
                             </Grid>
 
-                            <!-- Action row -->
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
@@ -205,7 +198,6 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- Log -->
                     <Border Background="{DynamicResource CardBg}"
                             BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
                             CornerRadius="8" Padding="0">

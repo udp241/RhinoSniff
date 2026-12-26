@@ -8,8 +8,6 @@ using RhinoSniff.Models;
 
 namespace RhinoSniff.Classes
 {
-
-
     public static class IpStorageManager
     {
         private static readonly string StorageDir = Path.Combine(
@@ -21,9 +19,7 @@ namespace RhinoSniff.Classes
 
         private static List<IpStorageEntry> _entries = new();
 
-
         public static bool Loaded { get; private set; }
-
 
         public static event Action Changed;
 
@@ -37,7 +33,6 @@ namespace RhinoSniff.Classes
             get { lock (Gate) return _entries.Count; }
         }
 
-
         public static async Task LoadAsync()
         {
             try
@@ -47,7 +42,6 @@ namespace RhinoSniff.Classes
 
                 if (!File.Exists(StorageFile))
                 {
-
                     var migrated = new List<IpStorageEntry>();
                     if (Globals.Settings?.Labels != null)
                     {
@@ -73,7 +67,6 @@ namespace RhinoSniff.Classes
                 var list = JsonConvert.DeserializeObject<List<IpStorageEntry>>(json) ?? new List<IpStorageEntry>();
                 lock (Gate) _entries = list;
 
-
                 SyncShadow();
 
                 Loaded = true;
@@ -95,8 +88,6 @@ namespace RhinoSniff.Classes
 
             lock (Gate)
             {
-
-
                 var existing = _entries.FirstOrDefault(e =>
                     string.Equals(e.Ip, ip, StringComparison.OrdinalIgnoreCase));
                 if (existing != null)
@@ -158,7 +149,6 @@ namespace RhinoSniff.Classes
             Changed?.Invoke();
         }
 
-
         public static string LookupComment(string ip)
         {
             if (string.IsNullOrWhiteSpace(ip)) return null;
@@ -182,7 +172,6 @@ namespace RhinoSniff.Classes
 
                 var json = JsonConvert.SerializeObject(snapshot, Formatting.Indented);
                 await File.WriteAllTextAsync(StorageFile, json);
-
 
                 SyncShadow();
             }

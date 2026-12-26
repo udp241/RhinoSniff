@@ -5,8 +5,6 @@ using System.Text;
 
 namespace RhinoSniff.Classes
 {
-
-
     public class TableHandler
     {
         private const string TopLeftJoint = "┌";
@@ -66,7 +64,6 @@ namespace RhinoSniff.Classes
 
             var paddingCount = 0;
             if (Padding > 0)
-
                 paddingCount = Padding * 2;
 
             foreach (var row in table)

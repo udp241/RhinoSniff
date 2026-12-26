@@ -10,31 +10,23 @@ using RhinoSniff.Models;
 
 namespace RhinoSniff.Windows
 {
-
-
     public partial class CreateFilterWizard : UserControl
     {
-
         private UserFilterSource _source = UserFilterSource.Local;
         private FilterAction _action = FilterAction.Highlight;
         private int _step = 0;
-
 
         private readonly List<string> _localIps = new();
         private readonly List<string> _localCountries = new();
         private readonly List<string> _localIsps = new();
         private readonly List<string> _localBytes = new();
 
-
         private readonly List<string> _cloudTitleIds = new();
         private readonly List<string> _cloudBytes = new();
 
-
         public UserFilter CreatedFilter { get; private set; }
 
-
         public event EventHandler Completed;
-
 
         public event EventHandler Cancelled;
 
@@ -42,18 +34,15 @@ namespace RhinoSniff.Windows
         {
             InitializeComponent();
 
-
             if (editExisting != null) PrefillFromExisting(editExisting);
 
             UpdateStepUI();
         }
 
-
         private void SourceLocal_Click(object sender, MouseButtonEventArgs e)
         {
             _source = UserFilterSource.Local;
             HighlightSourceCard(local: true);
-
             _step = 1;
             UpdateStepUI();
         }
@@ -78,7 +67,6 @@ namespace RhinoSniff.Windows
                 : (Brush)FindResource("CardBorder");
             SourceCloudBtn.BorderThickness = new Thickness(!local ? 2 : 1);
         }
-
 
         private void LocalIp_KeyDown(object sender, KeyEventArgs e)
         { if (e.Key == Key.Enter) AddLocalIp_Click(sender, e); }
@@ -155,7 +143,6 @@ namespace RhinoSniff.Windows
             RenderChips(LocalBytesChips, _localBytes, RemoveLocalBytes);
         }
 
-
         private void CloudTitleId_KeyDown(object sender, KeyEventArgs e)
         { if (e.Key == Key.Enter) AddCloudTitleId_Click(sender, e); }
 
@@ -191,7 +178,6 @@ namespace RhinoSniff.Windows
             RenderChips(CloudBytesChips, _cloudBytes, RemoveCloudBytes);
         }
 
-
         private void AddBytesPatterns(TextBox input, List<string> list, WrapPanel chipsHost, Action<string> onRemove)
         {
             var raw = input.Text?.Trim();
@@ -210,7 +196,6 @@ namespace RhinoSniff.Windows
             RenderChips(chipsHost, list, onRemove);
             input.Text = "";
         }
-
 
         private void RenderChips(WrapPanel host, List<string> source, Action<string> onRemove)
         {
@@ -258,7 +243,6 @@ namespace RhinoSniff.Windows
             }
         }
 
-
         private void ActionHighlight_Click(object sender, MouseButtonEventArgs e)
         {
             _action = FilterAction.Highlight;
@@ -285,10 +269,8 @@ namespace RhinoSniff.Windows
             ActionDiscardBtn.BorderThickness = new Thickness(!isHighlight ? 2 : 1);
         }
 
-
         private void Next_Click(object sender, RoutedEventArgs e)
         {
-
             if (_step == 1)
             {
                 if (_source == UserFilterSource.Local)
@@ -308,7 +290,6 @@ namespace RhinoSniff.Windows
                     }
                     if (_cloudBytes.Count == 0)
                     {
-
                         Shake(CloudBytesInput);
                         return;
                     }
@@ -341,7 +322,6 @@ namespace RhinoSniff.Windows
             Completed?.Invoke(this, EventArgs.Empty);
         }
 
-
         private void Shake(Control c)
         {
             var orig = c.BorderBrush;
@@ -353,16 +333,13 @@ namespace RhinoSniff.Windows
             }));
         }
 
-
         private void UpdateStepUI()
         {
-
             PanelStep1a.Visibility = (_step == 0) ? Visibility.Visible : Visibility.Collapsed;
             PanelStep1bLocal.Visibility = (_step == 1 && _source == UserFilterSource.Local) ? Visibility.Visible : Visibility.Collapsed;
             PanelStep1bCloud.Visibility = (_step == 1 && _source == UserFilterSource.Cloud) ? Visibility.Visible : Visibility.Collapsed;
             PanelStep2.Visibility = (_step == 2) ? Visibility.Visible : Visibility.Collapsed;
             PanelStep3.Visibility = (_step == 3) ? Visibility.Visible : Visibility.Collapsed;
-
 
             var uiDot = _step switch { 0 => 1, 1 => 1, 2 => 2, _ => 3 };
             SetDot(StepDot1, uiDot >= 1);
@@ -370,7 +347,6 @@ namespace RhinoSniff.Windows
             SetDot(StepDot3, uiDot >= 3);
             StepLine1.Fill = uiDot >= 2 ? (Brush)FindResource("AccentTealDark") : (Brush)FindResource("Divider");
             StepLine2.Fill = uiDot >= 3 ? (Brush)FindResource("AccentTealDark") : (Brush)FindResource("Divider");
-
 
             CancelBtn.Visibility = (_step == 0) ? Visibility.Visible : Visibility.Collapsed;
             BackBtn.Visibility = (_step >= 1) ? Visibility.Visible : Visibility.Collapsed;
@@ -393,7 +369,6 @@ namespace RhinoSniff.Windows
                 if (dot.Child is TextBlock tb) tb.Foreground = (Brush)FindResource("TextMuted");
             }
         }
-
 
         private void BuildReview()
         {
@@ -455,7 +430,6 @@ namespace RhinoSniff.Windows
             ReviewPanel.Children.Add(g);
         }
 
-
         private UserFilter BuildFilter()
         {
             var f = new UserFilter
@@ -495,13 +469,11 @@ namespace RhinoSniff.Windows
                 f.ShareWithCommunity = ShareWithCommunityBox.IsChecked == true;
             }
 
-
             if (f.PortStart > f.PortEnd) (f.PortStart, f.PortEnd) = (f.PortEnd, f.PortStart);
             if (f.LenMin > f.LenMax) (f.LenMin, f.LenMax) = (f.LenMax, f.LenMin);
 
             return f;
         }
-
 
         private static FilterProtocol ProtocolFromCombo(ComboBox cb)
         {
@@ -626,7 +598,6 @@ namespace RhinoSniff.Windows
                 CloudLenMax.Text = f.LenMax.ToString();
                 ShareWithCommunityBox.IsChecked = f.ShareWithCommunity;
             }
-
 
             _step = 1;
             HighlightSourceCard(f.Source == UserFilterSource.Local);

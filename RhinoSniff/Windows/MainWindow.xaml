@@ -631,20 +631,13 @@
                     WindowChrome.IsHitTestVisibleInChrome="True"
                     MouseDown="Dimmer_MouseDown" />
 
-                <!-- ═══ Traffic Control wizard overlay ═══════════════════
-                     Dim backdrop + centered modal host, both inside MainWindow so
-                     the wizard naturally resizes with the parent and click-outside
-                     dismisses it. -->
                 <Grid x:Name="TcModalRoot"
                       Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Grid.ColumnSpan="3"
                       Visibility="Collapsed"
                       WindowChrome.IsHitTestVisibleInChrome="True"
                       Panel.ZIndex="1000">
-                    <!-- Click-outside-to-close backdrop -->
                     <Rectangle x:Name="TcModalBackdrop" Fill="{DynamicResource DimmerOverlay}"
                                MouseDown="TcModalBackdrop_MouseDown" />
-                    <!-- Centered wizard host. Width/height clamp to window so it
-                         shrinks with the main window. ScrollViewer handles overflow. -->
                     <ContentControl x:Name="TcModalHost"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
@@ -652,9 +645,6 @@
                                     Margin="40" />
                 </Grid>
 
-                <!-- ═══ Filter wizard overlay ═══════════════════════════
-                     Same pattern as TcModalRoot but for the Create Packet Filter wizard.
-                     Separate element so the two never interfere. -->
                 <Grid x:Name="FilterModalRoot"
                       Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Grid.ColumnSpan="3"
                       Visibility="Collapsed"
@@ -669,7 +659,6 @@
                                     Margin="40" />
                 </Grid>
 
-                <!-- ═══ LEFT SIDEBAR ═══ -->
                 <Border x:Name="SidebarBorder" Grid.Row="1" Grid.Column="0"
                         Background="{DynamicResource SidebarBg}"
                         BorderBrush="{DynamicResource SidebarBorder}"
@@ -681,7 +670,6 @@
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <!-- Brand header + collapse toggle -->
                         <Grid Grid.Row="0" Margin="10,10,6,6">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -714,7 +702,6 @@
 
                         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel Margin="0,4,0,0">
-                            <!-- Adapter selector (functional — stays wired to capture) -->
                             <ComboBox
                                 x:Name="NetworkAdapterComboBox"
                                 Height="44"
@@ -738,7 +725,6 @@
                                 </ComboBox.ItemsPanel>
                             </ComboBox>
 
-                            <!-- Sniff + ARP buttons -->
                             <StackPanel x:Name="SidebarActionButtons" Margin="10,0,10,12">
                                 <Button x:Name="SniffButton"
                                         Height="34"
@@ -774,7 +760,6 @@
 
                             <Rectangle Height="1" Fill="{DynamicResource Divider}" Margin="10,0,10,8" />
 
-                            <!-- Nav items -->
                             <Button x:Name="NavNetworkButton" Height="36" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                     Padding="16,0" Cursor="Arrow" Background="{x:Null}" BorderBrush="{x:Null}"
                                     Foreground="{DynamicResource SidebarItemActive}"
@@ -787,7 +772,6 @@
                                 </StackPanel>
                             </Button>
 
-                            <!-- Filters (expandable) -->
                             <Button x:Name="FilterButton" Height="36" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                     Padding="16,0" Cursor="Arrow" Background="{x:Null}" BorderBrush="{x:Null}"
                                     Foreground="{DynamicResource SidebarItemInactive}"
@@ -842,7 +826,6 @@
                                 </StackPanel>
                             </Button>
 
-                            <!-- Traffic Control -->
                             <Button x:Name="NavTrafficControlButton" Height="36" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                     Padding="16,0" Cursor="Arrow" Background="{x:Null}" BorderBrush="{x:Null}"
                                     Foreground="{DynamicResource SidebarItemInactive}"
@@ -858,7 +841,6 @@
                                         <materialDesign:PackIcon Kind="SpeedometerSlow" Width="18" Height="18" Margin="0,0,10,0" />
                                         <TextBlock x:Name="NavTcLabel" Text="Traffic Control" FontSize="12" VerticalAlignment="Center" />
                                     </StackPanel>
-                                    <!-- Live running indicator — shown when the engine is active -->
                                     <Ellipse x:Name="NavTcRunningDot" Grid.Column="1" Width="8" Height="8"
                                              Fill="{DynamicResource StatusSuccess}"
                                              VerticalAlignment="Center" Margin="0,0,2,0"
@@ -866,7 +848,6 @@
                                 </Grid>
                             </Button>
 
-                            <!-- Hotspot -->
                             <Button x:Name="NavHotspotButton" Height="36" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                     Padding="16,0" Cursor="Arrow" Background="{x:Null}" BorderBrush="{x:Null}"
                                     Foreground="{DynamicResource SidebarItemInactive}"
@@ -879,7 +860,6 @@
                                 </StackPanel>
                             </Button>
 
-                            <!-- Tools (expandable) -->
                             <Button x:Name="ToolsButton" Height="36" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                     Padding="16,0" Cursor="Arrow" Background="{x:Null}" BorderBrush="{x:Null}"
                                     Foreground="{DynamicResource SidebarItemInactive}"
@@ -929,7 +909,6 @@
                                 </Button>
                             </StackPanel>
 
-                            <!-- IP Storage -->
                             <Button x:Name="NavIpStorageButton" Height="36" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                     Padding="16,0" Cursor="Arrow" Background="{x:Null}" BorderBrush="{x:Null}"
                                     Foreground="{DynamicResource SidebarItemInactive}"
@@ -943,7 +922,6 @@
                             </Button>
 
 
-                            <!-- FAQ -->
                             <Button x:Name="NavFaqButton" Height="36" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                     Padding="16,0" Cursor="Arrow" Background="{x:Null}" BorderBrush="{x:Null}"
                                     Foreground="{DynamicResource SidebarItemInactive}"
@@ -970,7 +948,6 @@
                         </StackPanel>
                         </ScrollViewer>
 
-                        <!-- Bottom: adapter indicator -->
                         <Border x:Name="SidebarAdapterBorder" Grid.Row="2" Padding="12,8"
                                 Background="{DynamicResource SidebarAdapterBg}">
                             <StackPanel Orientation="Horizontal">
@@ -984,7 +961,6 @@
                 </Border>
 
                 <Grid Grid.Row="1" Grid.Column="1">
-                    <!-- ═══ NETWORK MONITOR VIEW ═══ -->
                     <Grid x:Name="NetworkMonitorView">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -995,7 +971,6 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                <!-- ═══ CONTENT HEADER: Network Monitor + status pill + actions ═══ -->
                 <Border Grid.Row="0" Background="{DynamicResource AppBg}" Padding="14,10,14,10"
                         BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1">
                     <Grid>
@@ -1011,7 +986,6 @@
                                    Foreground="{DynamicResource TextPrimary}"
                                    VerticalAlignment="Center" />
 
-                        <!-- STOPPED / CAPTURING pill -->
                         <Border x:Name="CaptureStatusPill" Grid.Column="1"
                                 Background="{DynamicResource PillStoppedBg}"
                                 CornerRadius="10" Padding="8,2" Margin="10,0,0,0"
@@ -1027,7 +1001,6 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- Right-aligned action buttons -->
                         <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
                             <Button x:Name="HeaderSniffButton"
                                     Height="30" Margin="0,0,6,0" Padding="12,0"
@@ -1077,7 +1050,6 @@
                     </Grid>
                 </Border>
 
-                <!-- ═══ PILL TAB ROW: All Traffic / Filtered Traffic ═══ -->
                 <Border Grid.Row="1" Background="{DynamicResource AppBg}"
                         Padding="14,8,14,8"
                         BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1">
@@ -1113,7 +1085,6 @@
                             </StackPanel>
                         </ToggleButton>
 
-                        <!-- Filtered Traffic sub-row toggles -->
                         <StackPanel x:Name="FilteredSubToggles" Orientation="Horizontal" Margin="14,0,0,0" Visibility="Collapsed">
                             <TextBlock Text="Source:" FontSize="10"
                                        Foreground="{DynamicResource TextFaint}"
@@ -1140,10 +1111,8 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Stats bar: status pill + counters + protocol pills -->
                 <Border x:Name="StatsBarBorder" Grid.Row="2" Background="{DynamicResource StatsBarBg}" Padding="12,6">
                     <StackPanel Orientation="Horizontal">
-                        <!-- Captured Packets status pill: chart icon + label + live dot -->
                         <StackPanel Orientation="Horizontal" Margin="0,0,16,0" VerticalAlignment="Center">
                             <materialDesign:PackIcon Kind="ChartLine" Width="14" Height="14"
                                                      Foreground="{DynamicResource AccentTeal}"
@@ -1174,7 +1143,6 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Search bar -->
                 <Border x:Name="SearchBarBorder" Grid.Row="3" Background="{DynamicResource SearchBarBg}" Padding="8,4">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -1305,7 +1273,6 @@
                                             </Thumb>
                                         </Grid>
                                         <ControlTemplate.Triggers>
-                                            <!-- Hide all sort icons when there's no SortMemberPath (e.g. flag column) -->
                                             <Trigger Property="CanUserSort" Value="False">
                                                 <Setter TargetName="SortIconUnsorted" Property="Visibility" Value="Collapsed" />
                                             </Trigger>
@@ -1355,7 +1322,6 @@
                         </Style>
                     </DataGrid.RowStyle>
                     <DataGrid.Columns>
-                        <!-- Flag (filter-icon slot) -->
                         <DataGridTemplateColumn Width="28" MinWidth="28" MaxWidth="28" CanUserSort="False">
                             <DataGridTemplateColumn.Header>
                                 <TextBlock Text="" />
@@ -1367,7 +1333,6 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <!-- IP Address (with padlock prefix icon) -->
                         <DataGridTemplateColumn Width="1.6*" MinWidth="140" SortMemberPath="IpAddress">
                             <DataGridTemplateColumn.Header>
                                 <TextBlock Text="IP Address" />
@@ -1386,7 +1351,6 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <!-- PORTS -->
                         <DataGridTemplateColumn Width="0.7*" MinWidth="60" SortMemberPath="Port">
                             <DataGridTemplateColumn.Header>
                                 <TextBlock Text="Ports" />
@@ -1398,7 +1362,6 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <!-- COUNTRY (blank when geo failed; mirrors Location/Region/ISP behavior) -->
                         <DataGridTemplateColumn Width="1*" MinWidth="80" SortMemberPath="Country">
                             <DataGridTemplateColumn.Header>
                                 <TextBlock Text="Country" />
@@ -1411,7 +1374,6 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <!-- LOCATION (city) -->
                         <DataGridTemplateColumn Width="1*" MinWidth="70" SortMemberPath="City">
                             <DataGridTemplateColumn.Header>
                                 <TextBlock Text="Location" />
@@ -1424,7 +1386,6 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <!-- REGION (bound to State — ip-api regionName) -->
                         <DataGridTemplateColumn Width="1*" MinWidth="70" SortMemberPath="State">
                             <DataGridTemplateColumn.Header>
                                 <TextBlock Text="Region" />
@@ -1438,7 +1399,6 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <!-- ISP -->
                         <DataGridTemplateColumn Width="1.5*" MinWidth="100" SortMemberPath="Isp">
                             <DataGridTemplateColumn.Header>
                                 <TextBlock Text="ISP" />
@@ -1451,7 +1411,6 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <!-- Proto -->
                         <DataGridTemplateColumn Width="56" MinWidth="56" SortMemberPath="Protocol">
                             <DataGridTemplateColumn.Header>
                                 <TextBlock Text="Proto" />
@@ -1467,7 +1426,6 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <!-- Packets — number + horizontal % bar -->
                         <DataGridTemplateColumn Width="0.9*" MinWidth="80" SortMemberPath="Packets">
                             <DataGridTemplateColumn.Header>
                                 <TextBlock Text="Packets" />
@@ -1492,7 +1450,6 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <!-- Data In (was Up) -->
                         <DataGridTemplateColumn Width="0.8*" MinWidth="68" SortMemberPath="Upload">
                             <DataGridTemplateColumn.Header>
                                 <TextBlock Text="Data In" Foreground="{DynamicResource DataInText}" />
@@ -1504,7 +1461,6 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <!-- Data Out (was Down) -->
                         <DataGridTemplateColumn Width="0.8*" MinWidth="68" SortMemberPath="Download">
                             <DataGridTemplateColumn.Header>
                                 <TextBlock Text="Data Out" Foreground="{DynamicResource DataOutText}" />
@@ -1516,7 +1472,6 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <!-- Last seen — small clock-icon header label -->
                         <DataGridTemplateColumn Width="56" MinWidth="56" SortMemberPath="LastSeenText">
                             <DataGridTemplateColumn.Header>
                                 <StackPanel Orientation="Horizontal">
@@ -1532,7 +1487,6 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <!-- Packet Type — pill badge -->
                         <DataGridTemplateColumn Width="1*" MinWidth="90" SortMemberPath="PacketType">
                             <DataGridTemplateColumn.Header>
                                 <TextBlock Text="Packet Type" />
@@ -1552,7 +1506,6 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <!-- DDoS shield icon (kept) -->
                         <DataGridTemplateColumn Width="28" MinWidth="28" MaxWidth="28" CanUserSort="False">
                             <DataGridTemplateColumn.Header>
                                 <TextBlock Text="" />
@@ -1564,7 +1517,6 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <!-- Label (kept) -->
                         <DataGridTemplateColumn Width="0.8*" MinWidth="60" SortMemberPath="Label">
                             <DataGridTemplateColumn.Header>
                                 <TextBlock Text="Label" />
@@ -1584,7 +1536,6 @@
                     </DataGrid.InputBindings>
                     <DataGrid.ContextMenu>
                         <ContextMenu>
-                            <!-- ── Group 1: row actions ────────────────────────────────── -->
                             <MenuItem Command="{x:Static window:MainWindow.CopyCommand}" InputGestureText="Ctrl+Shift+C">
                                 <MenuItem.Icon>
                                     <materialDesign:PackIcon Kind="ContentCopy" Foreground="{DynamicResource AccentTeal}" />
@@ -1616,7 +1567,6 @@
                                 </MenuItem.Header>
                             </MenuItem>
                             <Separator />
-                            <!-- ── Group 2: tool navigation (pre-fills selected IP) ────── -->
                             <MenuItem
                                 Command="{x:Static window:MainWindow.PacketTestCommand}"
                                 ToolTip="Open Packet Tester with this IP pre-filled">
@@ -1648,7 +1598,6 @@
                                 </MenuItem.Header>
                             </MenuItem>
                             <Separator />
-                            <!-- ── Group 3: hide ISP (dynamic header) ──────────────────── -->
                             <MenuItem
                                 Name="HideIspMenuItem"
                                 Command="{x:Static window:MainWindow.HideIspCommand}"
@@ -1661,7 +1610,6 @@
                                 </MenuItem.Header>
                             </MenuItem>
                             <Separator />
-                            <!-- ── Group 4: RhinoSniff-exclusive actions ───────────────── -->
                             <MenuItem
                                 Command="{x:Static window:MainWindow.MoveToGamesCommand}" InputGestureText="Ctrl+F"
                                 ToolTip="Move selected row(s) to Filtered Traffic">
@@ -1693,7 +1641,6 @@
                                 </MenuItem.Header>
                             </MenuItem>
                             <Separator />
-                            <!-- ── Group 5: export ─────────────────────────────────────── -->
                             <MenuItem
                                 Command="{x:Static window:MainWindow.ExportCommand}"
                                 ToolTip="Export all capture results to a text file">
@@ -1725,7 +1672,6 @@
                                 </MenuItem.Header>
                             </MenuItem>
                             <Separator />
-                            <!-- ── Group 6: destructive (red) ──────────────────────────── -->
                             <MenuItem
                                 Command="{x:Static window:MainWindow.RemoveAtCommand}" InputGestureText="Ctrl+D"
                                 ToolTip="Remove selected entry"
@@ -1752,7 +1698,6 @@
                     </DataGrid.ContextMenu>
                 </DataGrid>
 
-                <!-- Empty state: shown on Filtered tab when gamesDataSource is empty -->
                 <Border x:Name="FilteredEmptyOverlay" Grid.Row="4" Visibility="Collapsed"
                         Background="{DynamicResource GridBg}" IsHitTestVisible="False">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -1768,7 +1713,6 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Status bar -->
                 <Border x:Name="BottomStatusBorder" Grid.Row="5" Background="{DynamicResource BottomStatusBg}" BorderBrush="{DynamicResource BottomStatusBorder}" BorderThickness="0,1,0,0"
                         Padding="12,4">
                     <Grid>
@@ -1791,24 +1735,19 @@
                 </Border>
 
                     </Grid>
-                    <!-- ═══ PHASE 3: Filter content pages (hidden by default) ═══ -->
                     <ContentControl x:Name="PacketFiltersHost" Visibility="Collapsed" />
                     <ContentControl x:Name="IspFiltersHost" Visibility="Collapsed" />
                     <ContentControl x:Name="DeviceFiltersHost" Visibility="Collapsed" />
-                    <!-- ═══ PHASE 4: ARP + Tools content pages ═══ -->
                     <ContentControl x:Name="ArpHost" Visibility="Collapsed" />
                     <ContentControl x:Name="GeoIpHost" Visibility="Collapsed" />
                     <ContentControl x:Name="NmapHost" Visibility="Collapsed" />
                     <ContentControl x:Name="PingHost" Visibility="Collapsed" />
                     <ContentControl x:Name="PacketTesterHost" Visibility="Collapsed" />
 
-                    <!-- Traffic Control host -->
                     <ContentControl x:Name="TrafficControlHost" Visibility="Collapsed" />
 
-                    <!-- IP Storage / Hotspot hosts -->
                     <ContentControl x:Name="IpStorageHost" Visibility="Collapsed" />
                     <ContentControl x:Name="HotspotHost" Visibility="Collapsed" />
-                    <!-- content-area Settings host (sub-sidebar inside) -->
                     <ContentControl x:Name="SettingsHost" Visibility="Collapsed" />
                 </Grid>
                 <Grid
