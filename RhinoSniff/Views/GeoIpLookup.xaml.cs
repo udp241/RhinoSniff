@@ -35,7 +35,7 @@ namespace RhinoSniff.Views
 
         private async void Lookup_Click(object sender, RoutedEventArgs e)
         {
-            var text = IpBox.Text?.Trim();
+            var text = RhinoSniff.Extensions.NormalizeHost(IpBox.Text ?? "");
             if (string.IsNullOrEmpty(text))
             {
                 ShowError("Enter an IP address or hostname.");

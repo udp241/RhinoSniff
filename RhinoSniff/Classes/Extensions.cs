@@ -16,6 +16,25 @@ namespace RhinoSniff
 {
     public static class Extensions
     {
+        public static string NormalizeHost(string input)
+        {
+            var t = (input ?? "").Trim();
+            var scheme = t.IndexOf("://", StringComparison.Ordinal);
+            if (scheme >= 0) t = t.Substring(scheme + 3);
+            if (t.StartsWith("["))
+            {
+                var close = t.IndexOf(']');
+                return close < 0 ? t.Substring(1) : t.Substring(1, close - 1);
+            }
+            var cut = t.IndexOfAny(new[] { '/', '?', '#' });
+            if (cut >= 0) t = t.Substring(0, cut);
+            var at = t.LastIndexOf('@');
+            if (at >= 0) t = t.Substring(at + 1);
+            var colon = t.IndexOf(':');
+            if (colon >= 0 && t.IndexOf(':', colon + 1) < 0) t = t.Substring(0, colon);
+            return t.TrimEnd('.');
+        }
+
         public static async Task<bool> CheckAndForwardPacketAsync(Packet packet, NpcapDevice device,
             PhysicalAddress targetPhysicalAddress, PhysicalAddress realGatewayAddress)
         {

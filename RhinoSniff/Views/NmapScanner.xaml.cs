@@ -86,7 +86,7 @@ namespace RhinoSniff.Views
 
         private async void Run_Click(object sender, RoutedEventArgs e)
         {
-            var target = TargetBox.Text?.Trim();
+            var target = RhinoSniff.Extensions.NormalizeHost(TargetBox.Text ?? "");
             if (string.IsNullOrEmpty(target))
             {
                 StatusLine.Text = "Enter a target.";
