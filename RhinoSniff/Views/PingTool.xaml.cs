@@ -157,10 +157,26 @@ namespace RhinoSniff.Views
                         await udp.SendAsync(Array.Empty<byte>(), 0, new IPEndPoint(ip, port));
                         var recv = udp.ReceiveAsync();
                         var done = await Task.WhenAny(recv, Task.Delay(timeout, token));
+                        if (done == recv)
+                        {
+                            try
+                            {
+                                await recv;
+                                replied = true;
+                                detail = $"seq={seq} udp reply time={sw.ElapsedMilliseconds}ms";
+                            }
+                            catch (SocketException sx)
+                            {
+                                detail = $"seq={seq} {sx.SocketErrorCode}";
+                            }
+                        }
+                        else
+                        {
+                            replied = true;
+                            detail = $"seq={seq} udp sent, no ICMP unreachable (open|filtered) time={sw.ElapsedMilliseconds}ms";
+                        }
                         sw.Stop();
-                        replied = true;
-                        detail = $"seq={seq} udp sent, no ICMP unreachable (open|filtered) time={sw.ElapsedMilliseconds}ms";
-                        _totalMs += sw.ElapsedMilliseconds;
+                        if (replied) _totalMs += sw.ElapsedMilliseconds;
                         break;
                     }
                 }

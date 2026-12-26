@@ -57,7 +57,7 @@ namespace RhinoSniff.Views
                 {
                     stopWatch.Stop();
                     ConnectTimeText.Text = $"Time: {stopWatch.ElapsedMilliseconds}ms";
-                    FragmentedText.Text = "Fragmented: yes";
+                    FragmentedText.Text = "Fragmented: n/a";
                     tcpClient.Dispose();
                     stopWatch.Reset();
                     PlayAnim();
