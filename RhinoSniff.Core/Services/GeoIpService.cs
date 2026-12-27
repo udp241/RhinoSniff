@@ -91,13 +91,17 @@ public class GeoIpService : IDisposable
         IPAddress? ip = IPAddress.TryParse(host, out var parsed) ? parsed : null;
         if (ip == null)
         {
-            try
+            ip = await DohHttp.ResolveAsync(host, ct).ConfigureAwait(false);
+            if (ip == null)
             {
-                var addrs = await Dns.GetHostAddressesAsync(host, ct).ConfigureAwait(false);
-                ip = addrs.FirstOrDefault(a => a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork) ?? addrs.FirstOrDefault();
+                try
+                {
+                    var addrs = await Dns.GetHostAddressesAsync(host, ct).ConfigureAwait(false);
+                    var usable = addrs.Where(a => !a.Equals(IPAddress.Any) && !a.Equals(IPAddress.IPv6Any) && !IPAddress.IsLoopback(a)).ToArray();
+                    ip = usable.FirstOrDefault(a => a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork) ?? usable.FirstOrDefault();
+                }
+                catch { }
             }
-            catch { }
-            ip ??= await DohHttp.ResolveAsync(host, ct).ConfigureAwait(false);
             if (ip == null) return null;
         }
 
@@ -148,6 +152,12 @@ public class GeoIpService : IDisposable
             var payload = JsonConvert.SerializeObject(batch.Select(ip => new { query = ip }));
             using var content = new StringContent(payload, Encoding.UTF8, "application/json");
             using var resp = await _http.PostAsync(BatchUrl, content).ConfigureAwait(false);
+            if (resp.StatusCode == HttpStatusCode.Forbidden || (int)resp.StatusCode == 429)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
+                return;
+            }
+
             if (!resp.IsSuccessStatusCode)
             {
                 foreach (var ip in batch)

@@ -53,16 +53,17 @@ public static class DohHttp
                 var port = ctx.DnsEndPoint.Port;
                 IPAddress? ip = IPAddress.TryParse(host, out var parsed) ? parsed : null;
                 if (ip == null)
+                    ip = await ResolveAsync(host, ct).ConfigureAwait(false);
+                if (ip == null)
                 {
                     try
                     {
                         var addrs = await Dns.GetHostAddressesAsync(host, ct).ConfigureAwait(false);
-                        ip = addrs.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork) ?? addrs.FirstOrDefault();
+                        var usable = addrs.Where(a => !a.Equals(IPAddress.Any) && !a.Equals(IPAddress.IPv6Any) && !IPAddress.IsLoopback(a)).ToArray();
+                        ip = usable.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork) ?? usable.FirstOrDefault();
                     }
                     catch { }
                 }
-                if (ip == null)
-                    ip = await ResolveAsync(host, ct).ConfigureAwait(false);
                 if (ip == null)
                     throw new SocketException((int)SocketError.HostNotFound);
 
