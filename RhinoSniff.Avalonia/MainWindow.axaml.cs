@@ -22,6 +22,8 @@ public partial class MainWindow : Window
     private readonly IpStorageService _storage;
 
     private readonly ConcurrentDictionary<string, CaptureRow> _rowsByIp = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<CaptureRow> _rowOrder = new();
+    private readonly object _orderLock = new();
     private readonly ObservableCollection<CaptureRow> _visibleRows = new();
     private readonly DispatcherTimer _uiTimer;
 
@@ -91,7 +93,11 @@ public partial class MainWindow : Window
                 _dirty = false;
                 RebuildVisibleRows();
             }
-            foreach (var r in _visibleRows) r.UpdateLastSeenText();
+            foreach (var r in _visibleRows)
+            {
+                r.UpdateLastSeenText();
+                r.RefreshDisplay();
+            }
             RefreshStats();
         };
         _uiTimer.Start();
@@ -215,6 +221,7 @@ public partial class MainWindow : Window
         if (matched && action == FilterAction.Discard) return;
 
         var ipStr = remoteIp.ToString();
+        CaptureRow? created = null;
         var row = _rowsByIp.GetOrAdd(ipStr, key =>
         {
             var r = new CaptureRow
@@ -222,6 +229,7 @@ public partial class MainWindow : Window
                 IpAddress = key,
                 Protocol = pkt.Protocol
             };
+            created = r;
             var cached = _geo.TryGetCached(key);
             if (cached != null)
             {
@@ -235,6 +243,11 @@ public partial class MainWindow : Window
             r.Label = ResolveLabel(key);
             return r;
         });
+
+        if (created != null && ReferenceEquals(created, row))
+        {
+            lock (_orderLock) _rowOrder.Add(row);
+        }
 
         lock (row)
         {
@@ -288,42 +301,72 @@ public partial class MainWindow : Window
         if (!string.IsNullOrWhiteSpace(geo.Isp)) row.Isp = geo.Isp;
     }
 
+    private bool RowVisible(CaptureRow r, string q, List<string> hiddenIsps)
+    {
+        if (_filteredTab && !r.IsFiltered) return false;
+        if (_protoFilter == "TCP" && r.Protocol != "TCP") return false;
+        if (_protoFilter == "UDP" && r.Protocol != "UDP") return false;
+        var ispMatch = hiddenIsps.Count > 0 && !string.IsNullOrEmpty(r.Isp) &&
+                       hiddenIsps.Any(h => r.Isp.Contains(h, StringComparison.OrdinalIgnoreCase));
+        if (ispMatch && _settings.Current.IspFilterBehavior == IspFilterBehavior.Hide)
+            return false;
+        r.IsDimmed = ispMatch && _settings.Current.IspFilterBehavior == IspFilterBehavior.Dim;
+        if (!string.IsNullOrEmpty(q))
+        {
+            var hit = r.IpAddress.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                      r.PortsText.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                      r.Country.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                      r.City.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                      r.Region.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                      r.Isp.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                      r.Label.Contains(q, StringComparison.OrdinalIgnoreCase);
+            if (!hit) return false;
+        }
+        return true;
+    }
+
     private void RebuildVisibleRows()
     {
         var q = _search.Trim();
         var hiddenIsps = _settings.Current.HiddenIsps;
-        var all = _rowsByIp.Values.ToList();
+        List<CaptureRow> all;
+        lock (_orderLock) all = _rowOrder.Where(r => _rowsByIp.ContainsKey(r.IpAddress)).ToList();
         var maxPkts = all.Count > 0 ? Math.Max(1L, all.Max(r => r.Packets)) : 1L;
 
-        var filtered = all.Where(r =>
+        var desired = new List<CaptureRow>();
+        var orderIndex = new Dictionary<CaptureRow, int>();
+        for (var i = 0; i < all.Count; i++)
         {
-            if (_filteredTab && !r.IsFiltered) return false;
-            if (_protoFilter == "TCP" && r.Protocol != "TCP") return false;
-            if (_protoFilter == "UDP" && r.Protocol != "UDP") return false;
-            var ispMatch = hiddenIsps.Count > 0 && !string.IsNullOrEmpty(r.Isp) &&
-                           hiddenIsps.Any(h => r.Isp.Contains(h, StringComparison.OrdinalIgnoreCase));
-            if (ispMatch && _settings.Current.IspFilterBehavior == IspFilterBehavior.Hide)
-                return false;
-            r.IsDimmed = ispMatch && _settings.Current.IspFilterBehavior == IspFilterBehavior.Dim;
-            if (!string.IsNullOrEmpty(q))
-            {
-                var hit = r.IpAddress.Contains(q, StringComparison.OrdinalIgnoreCase) ||
-                          r.PortsText.Contains(q, StringComparison.OrdinalIgnoreCase) ||
-                          r.Country.Contains(q, StringComparison.OrdinalIgnoreCase) ||
-                          r.City.Contains(q, StringComparison.OrdinalIgnoreCase) ||
-                          r.Region.Contains(q, StringComparison.OrdinalIgnoreCase) ||
-                          r.Isp.Contains(q, StringComparison.OrdinalIgnoreCase) ||
-                          r.Label.Contains(q, StringComparison.OrdinalIgnoreCase);
-                if (!hit) return false;
-            }
-            return true;
-        }).OrderByDescending(r => r.Packets).ToList();
-
-        foreach (var r in filtered)
+            var r = all[i];
+            orderIndex[r] = i;
             r.PacketsBarWidth = Math.Max(3, (r.Packets / (double)maxPkts) * 62.0);
+            if (RowVisible(r, q, hiddenIsps)) desired.Add(r);
+        }
 
-        _visibleRows.Clear();
-        foreach (var r in filtered) _visibleRows.Add(r);
+        var wanted = new HashSet<CaptureRow>(desired);
+        for (var i = _visibleRows.Count - 1; i >= 0; i--)
+        {
+            if (!wanted.Contains(_visibleRows[i]))
+                _visibleRows.RemoveAt(i);
+        }
+
+        var shown = new HashSet<CaptureRow>(_visibleRows);
+        foreach (var r in desired)
+        {
+            if (shown.Contains(r)) continue;
+            var at = _visibleRows.Count;
+            var myIndex = orderIndex[r];
+            for (var i = 0; i < _visibleRows.Count; i++)
+            {
+                if (orderIndex.TryGetValue(_visibleRows[i], out var other) && other > myIndex)
+                {
+                    at = i;
+                    break;
+                }
+            }
+            _visibleRows.Insert(at, r);
+            shown.Add(r);
+        }
     }
 
     private void RefreshStats()
@@ -335,8 +378,7 @@ public partial class MainWindow : Window
 
         TcpCountText.Text = $"TCP  {tcp}";
         UdpCountText.Text = $"UDP  {udp}";
-        BothCountText.Text = $"BOTH  {all.Count}";
-        _ = both;
+        BothCountText.Text = $"BOTH  {both}";
         HostsTotalText.Text = $"{_visibleRows.Count} hosts";
         PktsTotalText.Text = $"{Interlocked.Read(ref _totalPkts):N0} pkts";
         BytesInTotalText.Text = $"In {CaptureRow.FormatBytes(Interlocked.Read(ref _totalIn))}";
@@ -458,6 +500,7 @@ public partial class MainWindow : Window
     private void ClearRows_Click(object? sender, RoutedEventArgs e)
     {
         _rowsByIp.Clear();
+        lock (_orderLock) _rowOrder.Clear();
         _visibleRows.Clear();
         Interlocked.Exchange(ref _totalPkts, 0);
         Interlocked.Exchange(ref _totalIn, 0);
@@ -659,6 +702,7 @@ public partial class MainWindow : Window
     {
         if (SelectedRow is not { } row) return;
         _rowsByIp.TryRemove(row.IpAddress, out _);
+        lock (_orderLock) _rowOrder.Remove(row);
         _visibleRows.Remove(row);
         RefreshStats();
     }

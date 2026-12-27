@@ -210,6 +210,22 @@ public class CaptureRow : INotifyPropertyChanged
         PortsText = Ports.Count > 6 ? $"{string.Join(", ", ordered)} +{Ports.Count - 6}" : string.Join(", ", ordered);
     }
 
+    public void RefreshDisplay()
+    {
+        OnChanged(nameof(PortsText));
+        OnChanged(nameof(Protocol));
+        OnChanged(nameof(Packets));
+        OnChanged(nameof(DataInText));
+        OnChanged(nameof(DataOutText));
+        OnChanged(nameof(Country));
+        OnChanged(nameof(City));
+        OnChanged(nameof(Region));
+        OnChanged(nameof(Isp));
+        OnChanged(nameof(Label));
+        OnChanged(nameof(LastSeenText));
+        OnChanged(nameof(PacketsBarWidth));
+    }
+
     public void UpdateLastSeenText()
     {
         var secs = (int)(DateTime.UtcNow - _lastSeen).TotalSeconds;
