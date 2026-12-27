@@ -41,8 +41,12 @@ public interface IHotspotProvider
 {
     bool IsSupported { get; }
     Task<HotspotStatus> GetStatusAsync(CancellationToken ct = default);
+    Task<HotspotStatus> ConfigureAsync(string ssid, string password, string? interfaceName, CancellationToken ct = default);
     Task<HotspotStatus> StartAsync(string ssid, string password, string? interfaceName, CancellationToken ct = default);
     Task<HotspotStatus> StopAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<SharedAdapterInfo>> ListAdaptersAsync(CancellationToken ct = default);
+    Task<(bool Ok, string Message)> EnableSharingAsync(string publicAdapterId, string privateAdapterId, CancellationToken ct = default);
+    Task<(bool Ok, string Message)> DisableSharingAsync(CancellationToken ct = default);
 }
 
 public interface IPlatformToolsProvider
