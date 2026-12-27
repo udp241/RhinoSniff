@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Net;
-using System.Net.NetworkInformation;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 
@@ -33,6 +32,21 @@ public class AdapterInfo
     public override string ToString() => DisplayName;
 }
 
+public class SharedAdapterInfo
+{
+    public string Name { get; set; } = "";
+    public string Description { get; set; } = "";
+    public string Id { get; set; } = "";
+    public bool SharingEnabled { get; set; }
+    public int? SharingRole { get; set; }
+    public bool IsActive { get; set; }
+
+    public string Display => string.IsNullOrWhiteSpace(Description) || Description == Name ? Name : $"{Name} — {Description}";
+    public string RoleDisplay => SharingEnabled ? (SharingRole == 0 ? "Public" : SharingRole == 1 ? "Private" : "Shared") : "—";
+    public string StatusDisplay => IsActive ? "Active" : "Idle";
+    public override string ToString() => Display;
+}
+
 public class PacketSample
 {
     public DateTime Timestamp { get; init; } = DateTime.UtcNow;
@@ -44,11 +58,29 @@ public class PacketSample
     public int Length { get; init; }
     public int PayloadLength { get; init; }
     public byte[]? Payload { get; init; }
+    public byte[]? RawFrame { get; init; }
+    public int LinkType { get; init; }
     public bool IsOutbound { get; init; }
+}
+
+public class FlowPacketRecord
+{
+    public DateTime Timestamp { get; init; }
+    public string Direction { get; init; } = "IN";
+    public string Protocol { get; init; } = "UDP";
+    public ushort SourcePort { get; init; }
+    public ushort DestPort { get; init; }
+    public int Length { get; init; }
+    public int PayloadLength { get; init; }
+    public string HexPreview { get; init; } = "";
+    public string AsciiPreview { get; init; } = "";
+    public string TimeText => Timestamp.ToLocalTime().ToString("HH:mm:ss.fff");
 }
 
 public class CaptureRow : INotifyPropertyChanged
 {
+    private const int MaxRecentPackets = 150;
+
     private string _portsText = "";
     private string _country = "";
     private string _countryCode = "";
@@ -74,7 +106,11 @@ public class CaptureRow : INotifyPropertyChanged
     public HashSet<ushort> Ports { get; } = new();
     public bool HasTcp { get; set; }
     public bool HasUdp { get; set; }
+    public bool MatchPacketFilter { get; set; }
+    public bool MatchPlayStation { get; set; }
+    public bool MatchXbox { get; set; }
     public DateTime FirstSeen { get; init; } = DateTime.UtcNow;
+    public List<FlowPacketRecord> RecentPackets { get; } = new();
 
     public bool GeoRequested
     {
@@ -133,7 +169,7 @@ public class CaptureRow : INotifyPropertyChanged
     public double PacketsBarWidth
     {
         get => _packetsBarWidth;
-        set { if (Math.Abs(_packetsBarWidth - value) > 0.2) { _packetsBarWidth = value; OnChanged(nameof(PacketsBarWidth)); } }
+        set { if (Math.Abs(_packetsBarWidth - value) > 0.1) { _packetsBarWidth = value; OnChanged(nameof(PacketsBarWidth)); } }
     }
 
     public long BytesIn
@@ -203,6 +239,35 @@ public class CaptureRow : INotifyPropertyChanged
         set { if (_isDimmed != value) { _isDimmed = value; OnChanged(nameof(IsDimmed)); } }
     }
 
+    public void AddRecentPacket(PacketSample pkt)
+    {
+        if (RecentPackets.Count >= MaxRecentPackets)
+            RecentPackets.RemoveAt(0);
+        var payload = pkt.Payload;
+        var hex = payload is { Length: > 0 } ? BitConverter.ToString(payload, 0, Math.Min(payload.Length, 48)).Replace('-', ' ') : "";
+        var ascii = "";
+        if (payload is { Length: > 0 })
+        {
+            var n = Math.Min(payload.Length, 48);
+            var chars = new char[n];
+            for (var i = 0; i < n; i++)
+                chars[i] = payload[i] >= 32 && payload[i] <= 126 ? (char)payload[i] : '.';
+            ascii = new string(chars);
+        }
+        RecentPackets.Add(new FlowPacketRecord
+        {
+            Timestamp = pkt.Timestamp,
+            Direction = pkt.IsOutbound ? "OUT" : "IN",
+            Protocol = pkt.Protocol,
+            SourcePort = pkt.SourcePort,
+            DestPort = pkt.DestPort,
+            Length = pkt.Length,
+            PayloadLength = pkt.PayloadLength,
+            HexPreview = hex,
+            AsciiPreview = ascii
+        });
+    }
+
     public void UpdatePortsText()
     {
         if (Ports.Count == 0) { PortsText = ""; return; }
@@ -221,6 +286,7 @@ public class CaptureRow : INotifyPropertyChanged
         OnChanged(nameof(City));
         OnChanged(nameof(Region));
         OnChanged(nameof(Isp));
+        OnChanged(nameof(PacketType));
         OnChanged(nameof(Label));
         OnChanged(nameof(LastSeenText));
         OnChanged(nameof(PacketsBarWidth));
@@ -282,6 +348,7 @@ public class IpStorageEntry
     [JsonProperty("ip")] public string Ip { get; set; } = "";
     [JsonProperty("comment")] public string Comment { get; set; } = "";
     [JsonProperty("createdUtc")] public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
+    [JsonIgnore] public string CreatedDisplay => CreatedUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
 }
 
 public class LabelEntry
@@ -296,7 +363,6 @@ public class CustomFilter
     [JsonProperty("MinPort")] public ushort MinPort { get; set; }
     [JsonProperty("MaxPort")] public ushort MaxPort { get; set; }
     [JsonProperty("UdpOnly")] public bool UdpOnly { get; set; } = true;
-
     public override string ToString() => $"{Name} ({(UdpOnly ? "UDP" : "ANY")} {MinPort}-{MaxPort})";
 }
 
@@ -306,7 +372,7 @@ public class UserFilter
     [JsonProperty("Source")] public UserFilterSource Source { get; set; } = UserFilterSource.Local;
     [JsonProperty("Name")] public string Name { get; set; } = "";
     [JsonProperty("Description")] public string Description { get; set; } = "";
-    [JsonProperty("Author")] public string Author { get; set; } = "rhino241";
+    [JsonProperty("Author")] public string Author { get; set; } = "local";
     [JsonProperty("Action")] public FilterAction Action { get; set; } = FilterAction.Highlight;
     [JsonProperty("Protocol")] public FilterProtocol Protocol { get; set; } = FilterProtocol.Udp;
     [JsonProperty("ConnectionType")] public UserFilterConnectionType ConnectionType { get; set; } = UserFilterConnectionType.None;
@@ -459,6 +525,7 @@ public class HotspotStatus
     public bool IsSupported { get; init; }
     public bool IsRunning { get; init; }
     public string Ssid { get; init; } = "";
+    public string Passphrase { get; init; } = "";
     public string InterfaceName { get; init; } = "";
     public string IpAddress { get; init; } = "";
     public int ConnectedClients { get; init; }
@@ -470,17 +537,31 @@ public class AppSettings
     [JsonProperty("DarkMode")] public bool DarkMode { get; set; } = true;
     [JsonProperty("AccentColorHex")] public string AccentColorHex { get; set; } = "#00BFA5";
     [JsonProperty("ColorType")] public ColorType ColorType { get; set; } = ColorType.Teal;
+    [JsonProperty("FontFamily")] public string FontFamily { get; set; } = "Inter";
+    [JsonProperty("Background")] public string BackgroundPath { get; set; } = "";
     [JsonProperty("Geolocate")] public bool Geolocate { get; set; } = true;
     [JsonProperty("ShowFlags")] public bool ShowFlags { get; set; } = true;
     [JsonProperty("ShowUdpPackets")] public bool ShowUdpPackets { get; set; } = true;
     [JsonProperty("ShowTcpPackets")] public bool ShowTcpPackets { get; set; } = true;
+    [JsonProperty("ShowOtherInfoTab")] public bool ShowOtherInfoTab { get; set; } = true;
     [JsonProperty("RememberInterface")] public bool RememberInterface { get; set; } = true;
     [JsonProperty("InterfaceName")] public string? InterfaceName { get; set; }
     [JsonProperty("SidebarCollapsed")] public bool SidebarCollapsed { get; set; }
     [JsonProperty("AutoRemoveInactive")] public bool AutoRemoveInactive { get; set; }
     [JsonProperty("HideInvalidInterfaces")] public bool HideInterfaces { get; set; }
+    [JsonProperty("AutoDetectInterfaces")] public bool AutoDetectInterfaces { get; set; } = true;
+    [JsonProperty("NetworkInspectMode")] public bool NetworkInspectMode { get; set; } = true;
+    [JsonProperty("DisableRemoteNetworkWarning")] public bool DisableRemoteNetworkWarning { get; set; }
+    [JsonProperty("EnableNotifications")] public bool EnableNotifications { get; set; } = true;
+    [JsonProperty("AutoSaveCapture")] public bool AutoSaveCapture { get; set; }
+    [JsonProperty("SoundAlerts")] public bool SoundAlerts { get; set; }
+    [JsonProperty("AutoShowPanel")] public bool AutoShowPanel { get; set; } = true;
+    [JsonProperty("PacketAnalyser")] public bool PacketAnalyser { get; set; } = true;
+    [JsonProperty("HardwareAccel")] public bool HardwareAccel { get; set; } = true;
     [JsonProperty("EnableLabels")] public bool EnableLabels { get; set; } = true;
     [JsonProperty("Labels")] public List<LabelEntry> Labels { get; set; } = new();
+    [JsonProperty("Ports")] public List<ushort> Ports { get; set; } = new();
+    [JsonProperty("PortsInverse")] public bool PortsInverse { get; set; }
     [JsonProperty("ActiveGameFilters")] public List<FilterPreset> ActiveGameFilters { get; set; } = new();
     [JsonProperty("FilterActions")] public Dictionary<FilterPreset, FilterAction> FilterActions { get; set; } = new();
     [JsonProperty("CustomFilters")] public List<CustomFilter> CustomFilters { get; set; } = new();
@@ -490,7 +571,9 @@ public class AppSettings
     [JsonProperty("HiddenIsps")] public List<string> HiddenIsps { get; set; } = new();
     [JsonProperty("DeviceFilterIps")] public List<string> DeviceFilterIps { get; set; } = new();
     [JsonProperty("TrafficRules")] public List<TrafficRule> TrafficRules { get; set; } = new();
+    [JsonProperty("Hotkeys")] public Dictionary<string, string> Hotkeys { get; set; } = new();
     [JsonProperty("MaxPacketsInMemory")] public int MaxPacketsInMemory { get; set; } = 10000;
+    [JsonProperty("CaptureBufferSizeKb")] public int CaptureBufferSizeKb { get; set; } = 1024;
     [JsonProperty("TopMost")] public bool TopMost { get; set; }
     [JsonProperty("DiscordStatus")] public bool DiscordStatus { get; set; } = true;
 }
@@ -499,13 +582,14 @@ public static class ThemePalette
 {
     public static readonly (string Name, string Hex)[] AccentPresets =
     {
-        ("Teal", "#00BFA5"),
         ("Cyan", "#06B6D4"),
         ("Blue", "#2563EB"),
-        ("Red", "#DC2626"),
-        ("Yellow", "#EAB308"),
-        ("Pink", "#EC4899"),
         ("Purple", "#8B5CF6"),
-        ("Green", "#22C55E")
+        ("Pink", "#EC4899"),
+        ("Red", "#DC2626"),
+        ("Orange", "#F97316"),
+        ("Yellow", "#EAB308"),
+        ("Green", "#22C55E"),
+        ("Teal", "#00BFA5")
     };
 }

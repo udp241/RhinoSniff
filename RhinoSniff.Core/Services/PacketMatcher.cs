@@ -25,11 +25,69 @@ public static class PacketMatcher
         return t.TrimEnd('.');
     }
 
+    public static string DetectPacketType(PacketSample pkt, string? matchedLabel = null)
+    {
+        if (!string.IsNullOrWhiteSpace(matchedLabel)) return matchedLabel;
+        var p = pkt.IsOutbound ? pkt.DestPort : pkt.SourcePort;
+        if (p == 0) p = pkt.DestPort;
+        if (pkt.Protocol == "UDP")
+        {
+            return p switch
+            {
+                53 => "DNS",
+                67 or 68 => "DHCP",
+                123 => "NTP",
+                443 => "QUIC",
+                500 or 4500 => "IPsec",
+                1900 => "SSDP",
+                3074 => "Xbox/Game",
+                3478 or 3479 or 3480 => pkt.PayloadLength == 64 ? "PSN/STUN" : "STUN",
+                5060 or 5061 => "SIP",
+                5353 => "mDNS",
+                6672 => "GTA Online",
+                >= 9000 and <= 9100 => "Fortnite",
+19132 or 19133 => "MC Bedrock",
+                >= 19000 and <= 19999 => "Voice/RTC",
+                >= 27000 and <= 27036 => "Valve/Steam",
+                _ => pkt.PayloadLength == 56 ? "Xbox Party?" : pkt.PayloadLength == 64 ? "PSN Party?" : "UDP"
+            };
+        }
+        return p switch
+        {
+            21 => "FTP",
+            22 => "SSH",
+            23 => "Telnet",
+            25 or 587 => "SMTP",
+            53 => "DNS",
+            80 or 8080 => "HTTP",
+            110 => "POP3",
+            143 => "IMAP",
+            443 or 8443 => "HTTPS/TLS",
+            445 => "SMB",
+            3306 => "MySQL",
+            3389 => "RDP",
+            5432 => "Postgres",
+            5900 => "VNC",
+            6379 => "Redis",
+            25565 => "Minecraft",
+            _ => "TCP"
+        };
+    }
+
     public static bool MatchesPreset(FilterPreset preset, string protocol, ushort destPort, ushort srcPort, int payloadLen, IReadOnlyList<CustomFilter>? customFilters = null)
     {
         if (preset == FilterPreset.TCP) return protocol == "TCP";
         if (preset == FilterPreset.UDP) return protocol == "UDP";
-        if (protocol != "UDP") return false;
+        if (protocol != "UDP")
+        {
+            if (preset == FilterPreset.Custom && customFilters != null)
+            {
+                foreach (var cf in customFilters)
+                    if (!cf.UdpOnly && ((destPort >= cf.MinPort && destPort <= cf.MaxPort) || (srcPort >= cf.MinPort && srcPort <= cf.MaxPort)))
+                        return true;
+            }
+            return false;
+        }
 
         return MatchPort(preset, destPort, payloadLen, customFilters) || MatchPort(preset, srcPort, payloadLen, customFilters);
     }
@@ -87,12 +145,26 @@ public static class PacketMatcher
         }
     }
 
-    public static (bool matched, FilterAction action, string label) Evaluate(PacketSample pkt, AppSettings settings)
+    public static (bool matched, FilterAction action, string label, bool isPsn, bool isXbox) EvaluateFull(PacketSample pkt, AppSettings settings)
     {
+        if (pkt.Protocol == "UDP" && !settings.ShowUdpPackets)
+            return (true, FilterAction.Discard, "", false, false);
+        if (pkt.Protocol == "TCP" && !settings.ShowTcpPackets)
+            return (true, FilterAction.Discard, "", false, false);
+
+        if (settings.Ports is { Count: > 0 })
+        {
+            var hit = settings.Ports.Contains(pkt.DestPort) || settings.Ports.Contains(pkt.SourcePort);
+            if (!settings.PortsInverse && hit) return (true, FilterAction.Discard, "", false, false);
+            if (settings.PortsInverse && !hit) return (true, FilterAction.Discard, "", false, false);
+        }
+
         var active = settings.ActiveGameFilters;
         var actions = settings.FilterActions;
         var highlightLabel = "";
         var matched = false;
+        var isPsn = false;
+        var isXbox = false;
 
         if (active != null)
         {
@@ -102,10 +174,15 @@ public static class PacketMatcher
                     continue;
                 var act = actions != null && actions.TryGetValue(preset, out var a) ? a : FilterAction.Highlight;
                 if (act == FilterAction.Discard)
-                    return (true, FilterAction.Discard, "");
+                    return (true, FilterAction.Discard, "", false, false);
                 matched = true;
+                var meta = FilterRegistry.Get(preset);
+                if (meta.Platforms.Contains(FilterPlatform.PlayStation) || preset == FilterPreset.PSNParty)
+                    isPsn = true;
+                if (meta.Platforms.Contains(FilterPlatform.Xbox) || preset == FilterPreset.XboxPartyBETA)
+                    isXbox = true;
                 if (string.IsNullOrEmpty(highlightLabel))
-                    highlightLabel = FilterRegistry.Get(preset).DisplayName;
+                    highlightLabel = meta.DisplayName;
             }
         }
 
@@ -118,20 +195,29 @@ public static class PacketMatcher
                 var isUdp = pkt.Protocol == "UDP";
                 if (f.Protocol == FilterProtocol.Tcp && !isTcp) continue;
                 if (f.Protocol == FilterProtocol.Udp && !isUdp) continue;
-                if ((f.PortStart > 0 || f.PortEnd < 65535) && (pkt.DestPort < f.PortStart || pkt.DestPort > f.PortEnd)) continue;
+                if ((f.PortStart > 0 || f.PortEnd < 65535) &&
+                    (pkt.DestPort < f.PortStart || pkt.DestPort > f.PortEnd) &&
+                    (pkt.SourcePort < f.PortStart || pkt.SourcePort > f.PortEnd))
+                    continue;
                 if ((f.LenMin > 0 || f.LenMax < 65535) && (pkt.Length < f.LenMin || pkt.Length > f.LenMax)) continue;
                 if (f.IpCidrs.Count > 0 && !f.IpCidrs.Any(c => IpInCidr(pkt.SourceIp, c) || IpInCidr(pkt.DestIp, c))) continue;
                 if (f.BytesPatternsHex.Count > 0 && (pkt.Payload == null || !f.BytesPatternsHex.Any(h => PayloadContainsHex(pkt.Payload, h)))) continue;
 
                 if (f.Action == FilterAction.Discard)
-                    return (true, FilterAction.Discard, "");
+                    return (true, FilterAction.Discard, "", false, false);
                 matched = true;
                 if (string.IsNullOrEmpty(highlightLabel))
                     highlightLabel = f.Name;
             }
         }
 
-        return matched ? (true, FilterAction.Highlight, highlightLabel) : (false, FilterAction.Highlight, "");
+        return matched ? (true, FilterAction.Highlight, highlightLabel, isPsn, isXbox) : (false, FilterAction.Highlight, "", false, false);
+    }
+
+    public static (bool matched, FilterAction action, string label) Evaluate(PacketSample pkt, AppSettings settings)
+    {
+        var (m, a, l, _, _) = EvaluateFull(pkt, settings);
+        return (m, a, l);
     }
 
     public static bool IpInCidr(IPAddress ip, string cidr)
@@ -161,10 +247,10 @@ public static class PacketMatcher
         return true;
     }
 
-    public static bool PayloadContainsHex(byte[] payload, string hex)
+    public static bool PayloadContainsHex(byte[] payload, string hexPattern)
     {
-        if (string.IsNullOrWhiteSpace(hex)) return false;
-        hex = hex.Replace(" ", "").Trim();
+        if (payload.Length == 0 || string.IsNullOrWhiteSpace(hexPattern)) return false;
+        var hex = hexPattern.Replace(" ", "").Replace("0x", "").Replace("0X", "").Replace(",", "").Replace("-", "");
         if (hex.Length == 0 || hex.Length % 2 != 0) return false;
         var len = hex.Length / 2;
         if (len > payload.Length) return false;

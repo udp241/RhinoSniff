@@ -53,7 +53,9 @@ public static class PcapReader
             var ts = DateTimeOffset.FromUnixTimeSeconds(tsSec).UtcDateTime
                 .AddTicks(nanos ? tsFrac / 100 : tsFrac * 10);
 
-            var sample = ParseFrame(pktBuf.AsSpan(0, inclLen), linkType, origLen, ts, localIps);
+            var rawCopy = new byte[inclLen];
+            Buffer.BlockCopy(pktBuf, 0, rawCopy, 0, inclLen);
+            var sample = ParseFrame(rawCopy, linkType, origLen, ts, localIps, true);
             if (sample != null)
             {
                 count++;
@@ -62,6 +64,27 @@ public static class PcapReader
         }
 
         return count;
+    }
+
+    public static PacketSample? ParseFrame(byte[] frame, int linkType, int origLen, DateTime timestamp, HashSet<string> localIps, bool keepRaw)
+    {
+        var sample = ParseFrame(frame.AsSpan(), linkType, origLen, timestamp, localIps);
+        if (sample == null || !keepRaw) return sample;
+        return new PacketSample
+        {
+            Timestamp = sample.Timestamp,
+            SourceIp = sample.SourceIp,
+            DestIp = sample.DestIp,
+            SourcePort = sample.SourcePort,
+            DestPort = sample.DestPort,
+            Protocol = sample.Protocol,
+            Length = sample.Length,
+            PayloadLength = sample.PayloadLength,
+            Payload = sample.Payload,
+            RawFrame = frame,
+            LinkType = linkType,
+            IsOutbound = sample.IsOutbound
+        };
     }
 
     public static PacketSample? ParseFrame(ReadOnlySpan<byte> frame, int linkType, int origLen, DateTime timestamp, HashSet<string> localIps)
@@ -181,6 +204,37 @@ public static class PcapReader
             Payload = payload,
             IsOutbound = isOut
         };
+    }
+
+    public static void WritePcap(string filePath, IEnumerable<(DateTime Timestamp, int LinkType, byte[] Raw)> frames)
+    {
+        var list = frames.ToList();
+        var linkType = list.Count > 0 ? (uint)list[0].LinkType : 1u;
+        using var fs = File.Create(filePath);
+        Span<byte> hdr = stackalloc byte[24];
+        BinaryPrimitives.WriteUInt32LittleEndian(hdr[0..4], 0xA1B2C3D4);
+        BinaryPrimitives.WriteUInt16LittleEndian(hdr[4..6], 2);
+        BinaryPrimitives.WriteUInt16LittleEndian(hdr[6..8], 4);
+        BinaryPrimitives.WriteUInt32LittleEndian(hdr[8..12], 0);
+        BinaryPrimitives.WriteUInt32LittleEndian(hdr[12..16], 0);
+        BinaryPrimitives.WriteUInt32LittleEndian(hdr[16..20], 65535);
+        BinaryPrimitives.WriteUInt32LittleEndian(hdr[20..24], linkType);
+        fs.Write(hdr);
+
+        Span<byte> ph = stackalloc byte[16];
+        foreach (var (ts, lt, raw) in list)
+        {
+            if (raw.Length == 0 || (uint)lt != linkType) continue;
+            var epoch = new DateTimeOffset(ts.Kind == DateTimeKind.Utc ? ts : ts.ToUniversalTime());
+            var sec = (uint)Math.Max(0, epoch.ToUnixTimeSeconds());
+            var usec = (uint)((epoch.Ticks % TimeSpan.TicksPerSecond) / 10);
+            BinaryPrimitives.WriteUInt32LittleEndian(ph[0..4], sec);
+            BinaryPrimitives.WriteUInt32LittleEndian(ph[4..8], usec);
+            BinaryPrimitives.WriteUInt32LittleEndian(ph[8..12], (uint)raw.Length);
+            BinaryPrimitives.WriteUInt32LittleEndian(ph[12..16], (uint)raw.Length);
+            fs.Write(ph);
+            fs.Write(raw);
+        }
     }
 
     private static async Task<bool> ReadExactAsync(Stream stream, Memory<byte> buffer, CancellationToken ct)

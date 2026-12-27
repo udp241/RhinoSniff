@@ -14,7 +14,7 @@
   <Panel Background="{DynamicResource AppBg}">
   <Grid Margin="2" ColumnDefinitions="Auto,*" RowDefinitions="*,26">
 
-    <Border x:Name="SidebarBorder" Grid.Row="0" Grid.Column="0" Width="188"
+    <Border x:Name="SidebarBorder" Grid.Row="0" Grid.Column="0" Width="192"
             Background="{DynamicResource SidebarBg}"
             BorderBrush="{DynamicResource SidebarBorder}"
             BorderThickness="0,0,1,0">
@@ -99,12 +99,23 @@
               </StackPanel>
             </Button>
 
-            <Button x:Name="NavTools" Classes="nav" Click="Nav_Click" Tag="tools">
-              <StackPanel Orientation="Horizontal" Spacing="10">
-                <PathIcon Width="14" Height="14" Data="M22.7,19L13.6,9.9C14.5,7.6 14,4.9 12.1,3C10.1,1 7.1,0.6 4.7,1.7L9,6L6,9L1.6,4.7C0.4,7.1 0.9,10.1 2.9,12.1C4.8,14 7.5,14.5 9.8,13.6L18.9,22.7C19.3,23.1 19.9,23.1 20.3,22.7L22.6,20.4C23.1,20 23.1,19.3 22.7,19Z" />
-                <TextBlock Text="Tools" VerticalAlignment="Center" FontSize="12" />
-              </StackPanel>
+            <Button x:Name="NavTools" Classes="nav" Click="NavToolsToggle_Click" Tag="tools">
+              <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <PathIcon Width="14" Height="14" Data="M22.7,19L13.6,9.9C14.5,7.6 14,4.9 12.1,3C10.1,1 7.1,0.6 4.7,1.7L9,6L6,9L1.6,4.7C0.4,7.1 0.9,10.1 2.9,12.1C4.8,14 7.5,14.5 9.8,13.6L18.9,22.7C19.3,23.1 19.9,23.1 20.3,22.7L22.6,20.4C23.1,20 23.1,19.3 22.7,19Z" />
+                  <TextBlock Text="Tools" VerticalAlignment="Center" FontSize="12" />
+                </StackPanel>
+                <PathIcon x:Name="ToolsChevron" Grid.Column="1" Width="12" Height="12" Margin="8,0,2,0" Data="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" />
+              </Grid>
             </Button>
+            <StackPanel x:Name="ToolsSubMenu" IsVisible="False">
+              <Button Classes="nav sub" Content="Geo IP Lookup" Click="NavToolSub_Click" Tag="geo" />
+              <Button Classes="nav sub" Content="Nmap Scanner" Click="NavToolSub_Click" Tag="scan" />
+              <Button Classes="nav sub" Content="Ping" Click="NavToolSub_Click" Tag="ping" />
+              <Button Classes="nav sub" Content="Traceroute" Click="NavToolSub_Click" Tag="trace" />
+              <Button Classes="nav sub" Content="Packet Tester" Click="NavToolSub_Click" Tag="pkt" />
+              <Button Classes="nav sub" Content="Adapter Info" Click="NavToolSub_Click" Tag="adapters" />
+            </StackPanel>
 
             <Button x:Name="NavIpStorage" Classes="nav" Click="Nav_Click" Tag="storage">
               <StackPanel Orientation="Horizontal" Spacing="10">
@@ -137,16 +148,16 @@
 
     <Grid Grid.Row="0" Grid.Column="1">
 
-      <Grid x:Name="NetworkPage" RowDefinitions="Auto,Auto,Auto,*">
+      <Grid x:Name="NetworkPage" RowDefinitions="Auto,Auto,Auto,Auto,*">
 
         <Border Grid.Row="0" Background="{DynamicResource StatsBarBg}" BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1" Padding="12,8">
           <Grid ColumnDefinitions="Auto,*,Auto">
             <StackPanel Orientation="Horizontal" Spacing="6">
-              <Button x:Name="TabAllBtn" Content="All Traffic" Click="TrafficTab_Click" Tag="all"
+              <Button x:Name="TabAllBtn" Content="All Traffic (0)" Click="TrafficTab_Click" Tag="all"
                       CornerRadius="14" Padding="13,5" FontSize="11.5" FontWeight="SemiBold"
                       Background="{DynamicResource AccentSoftBrush}" Foreground="{DynamicResource AccentBrush}"
                       BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" Cursor="Hand" />
-              <Button x:Name="TabFilteredBtn" Content="Filtered Traffic" Click="TrafficTab_Click" Tag="filtered"
+              <Button x:Name="TabFilteredBtn" Content="Filtered Traffic (0)" Click="TrafficTab_Click" Tag="filtered"
                       CornerRadius="14" Padding="13,5" FontSize="11.5"
                       Background="{DynamicResource TabInactiveBg}" Foreground="{DynamicResource TextMuted}"
                       BorderBrush="{DynamicResource TabInactiveBorder}" BorderThickness="1" Cursor="Hand" />
@@ -160,14 +171,34 @@
             </StackPanel>
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+              <Button x:Name="HeaderSniffBtn" Classes="rs-primary" Content="Start Sniff" Click="SniffBtn_Click" />
               <Button Classes="ghost" Content="Open PCAP" Click="OpenPcap_Click" />
-              <Button Classes="ghost" Content="Export CSV" Click="ExportCsv_Click" />
+              <Button Classes="ghost" Content="Export" Click="ExportCsv_Click" />
               <Button Classes="ghost" Content="Clear" Click="ClearRows_Click" />
             </StackPanel>
           </Grid>
         </Border>
 
-        <Border Grid.Row="1" Background="{DynamicResource SearchBarBg}" BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1" Padding="12,7">
+        <Border x:Name="FilterSourceBar" Grid.Row="1" IsVisible="False" Background="{DynamicResource SearchBarBg}"
+                BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1" Padding="12,6">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="Source:" FontSize="10.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="0,0,4,0" />
+            <Button x:Name="SrcPacketBtn" Content="Packet Filters" Click="FilterSource_Click" Tag="packet"
+                    CornerRadius="10" Padding="9,3" FontSize="10.5" FontWeight="SemiBold"
+                    Background="{DynamicResource AccentSoftBrush}" Foreground="{DynamicResource AccentBrush}"
+                    BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" Cursor="Hand" />
+            <Button x:Name="SrcPsnBtn" Content="PlayStation" Click="FilterSource_Click" Tag="psn"
+                    CornerRadius="10" Padding="9,3" FontSize="10.5"
+                    Background="{DynamicResource TabInactiveBg}" Foreground="{DynamicResource TextMuted}"
+                    BorderBrush="{DynamicResource TabInactiveBorder}" BorderThickness="1" Cursor="Hand" />
+            <Button x:Name="SrcXboxBtn" Content="XBOX" Click="FilterSource_Click" Tag="xbox"
+                    CornerRadius="10" Padding="9,3" FontSize="10.5"
+                    Background="{DynamicResource TabInactiveBg}" Foreground="{DynamicResource TextMuted}"
+                    BorderBrush="{DynamicResource TabInactiveBorder}" BorderThickness="1" Cursor="Hand" />
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Row="2" Background="{DynamicResource SearchBarBg}" BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1" Padding="12,7">
           <Grid ColumnDefinitions="Auto,*">
             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
               <Button x:Name="PillTcp" Click="ProtoPill_Click" Tag="TCP" CornerRadius="10" Padding="9,3" FontSize="10.5" FontWeight="SemiBold"
@@ -194,26 +225,40 @@
           </Grid>
         </Border>
 
-        <Border Grid.Row="2" Background="{DynamicResource AppBg}" BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1" Padding="12,6">
-          <TextBox x:Name="SearchBox" Watermark="Search IP, port, country, city, ISP, label..." TextChanged="SearchBox_TextChanged" />
+        <Border Grid.Row="3" Background="{DynamicResource AppBg}" BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1" Padding="12,6">
+          <TextBox x:Name="SearchBox" Watermark="Search IP, port, country, city, ISP, type, label..." TextChanged="SearchBox_TextChanged" />
         </Border>
 
-        <DataGrid x:Name="MainGrid" Grid.Row="3" AutoGenerateColumns="False" IsReadOnly="True"
+        <DataGrid x:Name="MainGrid" Grid.Row="4" AutoGenerateColumns="False" IsReadOnly="True"
                   CanUserReorderColumns="True" CanUserResizeColumns="True" CanUserSortColumns="True"
                   SelectionMode="Single">
           <DataGrid.ContextMenu>
-            <ContextMenu>
-              <MenuItem Header="Copy IP" Click="CtxCopyIp_Click" />
+            <ContextMenu Opening="MainGridContextMenu_Opening">
+              <MenuItem Header="Copy IP" InputGesture="Ctrl+Shift+C" Click="CtxCopyIp_Click" />
               <MenuItem Header="Copy Row Details" Click="CtxCopyDetails_Click" />
-              <MenuItem Header="Set Label..." Click="CtxSetLabel_Click" />
-              <MenuItem Header="Focus Device IP" Click="CtxFocusDevice_Click" />
+              <MenuItem Header="Inspect Flow" Click="CtxInspectFlow_Click" />
+              <MenuItem Header="Create IP label" Click="CtxSetLabel_Click" />
               <MenuItem Header="Save to IP Storage" Click="CtxSaveIp_Click" />
-              <MenuItem Header="Lookup GeoIP" Click="CtxGeoIp_Click" />
-              <MenuItem Header="Ping IP" Click="CtxPing_Click" />
-              <MenuItem Header="Scan Ports" Click="CtxScan_Click" />
+              <MenuItem Header="Focus Device IP" Click="CtxFocusDevice_Click" />
               <Separator />
-              <MenuItem Header="Hide ISP" Click="CtxHideIsp_Click" />
-              <MenuItem Header="Remove Row" Click="CtxRemove_Click" />
+              <MenuItem Header="Packet Test" Click="CtxPacketTest_Click" />
+              <MenuItem Header="Port Scan" Click="CtxScan_Click" />
+              <MenuItem Header="Geo IP Lookup" Click="CtxGeoIp_Click" />
+              <MenuItem Header="Ping IP" Click="CtxPing_Click" />
+              <Separator />
+              <MenuItem x:Name="HideIspMenuItem" Header="Hide ISP" Click="CtxHideIsp_Click" />
+              <Separator />
+              <MenuItem Header="Move to Filtered" InputGesture="Ctrl+F" Click="CtxMoveToFiltered_Click" />
+              <MenuItem Header="Locate (advanced)" Click="CtxLocate_Click" />
+              <MenuItem Header="TCP Probe" Click="CtxTcpProbe_Click" />
+              <Separator />
+              <MenuItem Header="Export CSV" Click="ExportCsv_Click" />
+              <MenuItem Header="Export TXT" Click="ExportTxt_Click" />
+              <MenuItem Header="Export PCAP" Click="ExportPcap_Click" />
+              <MenuItem Header="WHOIS All" Click="WhoisAll_Click" />
+              <Separator />
+              <MenuItem Header="Clear Row" InputGesture="Ctrl+D" Click="CtxRemove_Click" Foreground="{DynamicResource StatusDanger}" />
+              <MenuItem Header="Clear All" InputGesture="Ctrl+Shift+D" Click="ClearRows_Click" Foreground="{DynamicResource StatusDanger}" />
             </ContextMenu>
           </DataGrid.ContextMenu>
           <DataGrid.Columns>
@@ -226,12 +271,12 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTextColumn Header="IP Address" Binding="{Binding IpAddress}" Width="138" />
-            <DataGridTextColumn Header="Ports" Binding="{Binding PortsText}" Width="88" />
-            <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="118" />
-            <DataGridTextColumn Header="Location" Binding="{Binding City}" Width="116" />
-            <DataGridTextColumn Header="Region" Binding="{Binding Region}" Width="104" />
-            <DataGridTextColumn Header="ISP" Binding="{Binding Isp}" Width="*" MinWidth="140" />
+            <DataGridTextColumn Header="IP Address" Binding="{Binding IpAddress}" Width="136" />
+            <DataGridTextColumn Header="Ports" Binding="{Binding PortsText}" Width="86" />
+            <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="112" />
+            <DataGridTextColumn Header="Location" Binding="{Binding City}" Width="110" />
+            <DataGridTextColumn Header="Region" Binding="{Binding Region}" Width="98" />
+            <DataGridTextColumn Header="ISP" Binding="{Binding Isp}" Width="*" MinWidth="130" />
 
             <DataGridTemplateColumn Header="Proto" Width="62" SortMemberPath="Protocol">
               <DataGridTemplateColumn.CellTemplate>
@@ -245,7 +290,7 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn Header="Packets" Width="80" SortMemberPath="Packets">
+            <DataGridTemplateColumn Header="Packets" Width="78" SortMemberPath="Packets">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate>
                   <StackPanel VerticalAlignment="Center" Spacing="2" Margin="4,0">
@@ -257,7 +302,7 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn Header="Data In" Width="78" SortMemberPath="BytesIn">
+            <DataGridTemplateColumn Header="Data In" Width="76" SortMemberPath="BytesIn">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate>
                   <TextBlock Text="{Binding DataInText}" FontSize="11" VerticalAlignment="Center" Margin="6,0"
@@ -266,7 +311,7 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn Header="Data Out" Width="78" SortMemberPath="BytesOut">
+            <DataGridTemplateColumn Header="Data Out" Width="76" SortMemberPath="BytesOut">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate>
                   <TextBlock Text="{Binding DataOutText}" FontSize="11" VerticalAlignment="Center" Margin="6,0"
@@ -275,9 +320,10 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTextColumn Header="Last" Binding="{Binding LastSeenText}" Width="56" />
+            <DataGridTextColumn Header="Last" Binding="{Binding LastSeenText}" Width="52" />
+            <DataGridTextColumn Header="Packet Type" Binding="{Binding PacketType}" Width="96" />
 
-            <DataGridTemplateColumn Header="Label" Width="86" SortMemberPath="Label">
+            <DataGridTemplateColumn Header="Label" Width="88" SortMemberPath="Label">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate>
                   <TextBlock Text="{Binding Label}" FontSize="10.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0"
