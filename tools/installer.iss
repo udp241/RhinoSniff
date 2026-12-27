@@ -1,15 +1,10 @@
-; RhinoSniff Installer - Inno Setup 6 script
-; Lives in tools\  -  every path below is relative to this folder.
-; Build: run tools\build_installer.bat (publishes the app first, works from anywhere).
-; Keep MyAppVersion in sync with <Version> in RhinoSniff\RhinoSniff.csproj.
-
 #define MyAppName      "RhinoSniff"
 #define MyAppVersion   "3.0.3"
 #define MyAppPublisher "Rhino"
 #define MyAppURL       "https://github.com/udp241/RhinoSniff"
-#define MyAppExeName   "RhinoSniff.exe"
+#define MyAppExeName   "RhinoSniff.Avalonia.exe"
 #define RepoRoot       ".."
-#define PublishDir     RepoRoot + "\RhinoSniff\bin\Release\net6.0-windows10.0.19041.0\win-x64\publish"
+#define PublishDir     RepoRoot + "\RhinoSniff.Avalonia\bin\Release\net8.0\win-x64\publish"
 
 [Setup]
 AppId={{8F3B2A1C-5D4E-4F6A-9B8C-7E2D1A3F5B6C}
@@ -39,7 +34,7 @@ RestartApplications=no
 
 OutputDir={#RepoRoot}\installer_output
 OutputBaseFilename=RhinoSniff_Setup_v{#MyAppVersion}
-SetupIconFile={#RepoRoot}\RhinoSniff\rhinosniff-ico.ico
+SetupIconFile={#RepoRoot}\RhinoSniff.Avalonia\Assets\rhinosniff-ico.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName} v{#MyAppVersion}
 
@@ -57,7 +52,7 @@ UsedUserAreasWarning=no
 
 [Messages]
 WelcomeLabel1=Welcome to [name]
-WelcomeLabel2=This will install [name/ver] on your computer.%n%nRhinoSniff is a free packet sniffer and network analysis tool for Windows: live capture, per-IP traffic stats, game filters, GeoIP, ARP and traffic control.%n%nClose RhinoSniff if it is running, then click Next.
+WelcomeLabel2=This will install [name/ver] on your computer.%n%nRhinoSniff is a free packet sniffer and network analysis tool for Windows and Linux: live capture, per-IP traffic stats, game filters, GeoIP, Hotspot/ICS, and tools.%n%nClose RhinoSniff if it is running, then click Next.
 FinishedHeadingLabel=[name] is ready
 FinishedLabel=[name] has been installed. Launch it from your desktop or the Start menu.
 
@@ -85,8 +80,6 @@ begin
             RegKeyExists(HKLM, 'SYSTEM\CurrentControlSet\Services\npcap');
 end;
 
-// If Npcap still isn't there when the wizard finishes (not bundled, or the
-// user cancelled its installer), offer to open the official download page.
 procedure CurPageChanged(CurPageID: Integer);
 var
   ErrCode: Integer;
@@ -99,7 +92,6 @@ begin
   end;
 end;
 
-// Ask before wiping settings/labels/filters on uninstall (silent uninstall = wipe, as before).
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   DataDir: String;

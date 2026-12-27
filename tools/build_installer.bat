@@ -9,16 +9,16 @@ echo ========================================
 echo.
 
 echo [1/4] Cleaning old build...
-if exist RhinoSniff\bin rmdir /s /q RhinoSniff\bin
-if exist RhinoSniff\obj rmdir /s /q RhinoSniff\obj
+if exist RhinoSniff.Avalonia\bin rmdir /s /q RhinoSniff.Avalonia\bin
+if exist RhinoSniff.Avalonia\obj rmdir /s /q RhinoSniff.Avalonia\obj
 if exist installer_output rmdir /s /q installer_output
 
-echo [2/4] Publishing RhinoSniff (Release, win-x64, self-contained)...
-dotnet publish RhinoSniff.sln -c Release -r win-x64 --self-contained true
+echo [2/4] Publishing RhinoSniff (.NET 8 Avalonia, win-x64, self-contained)...
+dotnet publish RhinoSniff.Avalonia\RhinoSniff.Avalonia.csproj -c Release -r win-x64 --self-contained true
 if errorlevel 1 (
     echo.
     echo BUILD FAILED!
-    pause
+    if not "%~1"=="--nopause" pause
     exit /b 1
 )
 echo Build OK.
@@ -49,7 +49,7 @@ if not defined ISCC (
     echo.
     echo ERROR: Inno Setup 6 not found.
     echo Install it from https://jrsoftware.org/isdl.php then run this again.
-    pause
+    if not "%~1"=="--nopause" pause
     exit /b 1
 )
 
@@ -59,7 +59,7 @@ if exist "tools\npcap.exe" del /q "tools\npcap.exe"
 if not "%RC%"=="0" (
     echo.
     echo INSTALLER BUILD FAILED!
-    pause
+    if not "%~1"=="--nopause" pause
     exit /b 1
 )
 
@@ -69,4 +69,4 @@ echo  SUCCESS!
 echo  Installer: installer_output\RhinoSniff_Setup_v3.0.3.exe
 echo ========================================
 echo.
-pause
+if not "%~1"=="--nopause" pause

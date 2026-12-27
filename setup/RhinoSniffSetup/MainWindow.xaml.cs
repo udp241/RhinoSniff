@@ -186,7 +186,7 @@ namespace RhinoSniffSetup
                 {
                     string target = PathBox.Text.Trim();
                     await System.Threading.Tasks.Task.Run(() => Installer.Install(target, progress));
-                    _exePathAfterInstall = System.IO.Path.Combine(target, "RhinoSniff.exe");
+                    _exePathAfterInstall = System.IO.Path.Combine(target, "RhinoSniff.Avalonia.exe");
                     SetProgress(1.0, "Done. RhinoSniff is installed.");
                     ActionBtn.Content = "Launch RhinoSniff";
                 }

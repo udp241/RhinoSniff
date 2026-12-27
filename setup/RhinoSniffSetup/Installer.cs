@@ -22,7 +22,7 @@ namespace RhinoSniffSetup
         public const string Publisher = "Rhino";
         public const string AboutUrl = "https://github.com/udp241/RhinoSniff";
         public const string PayloadName = "RhinoSniff.payload.zip";
-        public const string ExeName = "RhinoSniff.exe";
+        public const string ExeName = "RhinoSniff.Avalonia.exe";
         public const string UninstallerName = "uninstall.exe";
         private const string UninstallKeyPath =
             @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\RhinoSniff";
@@ -189,7 +189,7 @@ namespace RhinoSniffSetup
             catch { }
 
             Report(progress, 0.7, "Removing program files...");
-
+            // the running uninstaller can't delete its own folder, so a detached cmd does it
             if (!string.IsNullOrEmpty(installDir) && Directory.Exists(installDir))
             {
                 string cmd = "/c timeout /t 2 /nobreak >nul & rmdir /s /q \"" + installDir + "\"";
