@@ -149,9 +149,7 @@ public sealed class HotspotView : UserControl
         passRow.Children.Add(_eyeBtn);
         leftStack.Children.Add(passRow);
 
-        leftStack.Children.Add(UiFactory.FieldLabel("Wi-Fi interface (optional)"));
-        _ifaceInput = new TextBox { Watermark = "e.g. wlan0" };
-        leftStack.Children.Add(_ifaceInput);
+        if (!OperatingSystem.IsWindows()) { leftStack.Children.Add(UiFactory.FieldLabel("Wi-Fi interface (optional)")); _ifaceInput = new TextBox { Watermark = "e.g. wlan0" }; leftStack.Children.Add(_ifaceInput); }
 
         var leftBtns = new WrapPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
         var saveBtn = new Button { Content = "Save", Margin = new Thickness(0, 0, 8, 4), Padding = new Thickness(14, 6) };
@@ -288,6 +286,7 @@ public sealed class HotspotView : UserControl
             _publicCombo.ItemsSource = items;
             _publicCombo.SelectedItem = items.FirstOrDefault(x => x.Id == (priorPub ?? curPub)) ?? items.FirstOrDefault(x => x.IsActive);
         }
+        if (OperatingSystem.IsWindows() && items.Count == 0 && _statusLine != null && !(_statusLine.Text ?? "").Contains("ICS", StringComparison.OrdinalIgnoreCase)) _statusLine.Text = (string.IsNullOrWhiteSpace(_statusLine.Text) ? "" : _statusLine.Text + "  ") + "Run as Administrator to load ICS adapters.";
         if (_privateCombo != null)
         {
             _privateCombo.ItemsSource = items;
@@ -375,7 +374,7 @@ public sealed class HotspotView : UserControl
             "  4. On Linux this uses NetworkManager ipv4.method=shared (DHCP + NAT).\n" +
             "     On Windows this uses ICS (192.168.137.x).\n\n" +
             "Notes\n" +
-            "  - Requires a Wi-Fi adapter supporting AP mode for Mobile Hotspot.\n" +
+            "  - Windows uses built-in Mobile Hotspot (WinRT); Linux uses nmcli/iw AP mode.\n" +
             "  - When using a VPN as the public side, client traffic is tunneled through it.";
 
         var closeBtn = new Button { Content = "Close", HorizontalAlignment = HorizontalAlignment.Right };

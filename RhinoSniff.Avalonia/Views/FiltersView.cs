@@ -266,7 +266,7 @@ public sealed class FiltersView : UserControl
             };
             portChips.Children.Add(chip);
         }
-        portStack.Children.Add(portChips);
+        if (_settings.Current.Ports.Count == 0) portStack.Children.Add(new TextBlock { Text = "No blocked ports added.", FontSize = 11, Foreground = UiFactory.Res("TextFaint", "#6B7280") }); else portStack.Children.Add(portChips);
 
         var invertChk = new CheckBox { Content = "Invert filter (whitelist mode)", IsChecked = _settings.Current.PortsInverse };
         invertChk.IsCheckedChanged += (_, _) =>

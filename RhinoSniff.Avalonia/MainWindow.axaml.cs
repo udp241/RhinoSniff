@@ -211,6 +211,9 @@ public partial class MainWindow : Window
         if (AdapterCombo.SelectedItem is AdapterInfo info)
         {
             _selectedAdapter = info;
+            ToolTip.SetTip(AdapterCombo, info.DisplayName);
+            SidebarAdapterText.Text = string.IsNullOrWhiteSpace(info.IpAddress) ? info.Name : $"{info.Name} ({info.IpAddress})";
+            _settingsView?.Refresh();
             if (_settings.Current.RememberInterface)
             {
                 _settings.Current.InterfaceName = info.Name;
@@ -524,6 +527,7 @@ public partial class MainWindow : Window
         BytesOutTotalText.Text = $"Out {CaptureRow.FormatBytes(Interlocked.Read(ref _totalOut))}";
         var fc = _settings.Current.ActiveGameFilters.Count + _settings.Current.UserFilters.Count(f => f.IsActive);
         ActiveFiltersText.Text = fc > 0 ? $"{fc} filter(s) active" : "";
+        CapturedPacketsText.Text = $"Captured Packets: {Interlocked.Read(ref _totalPkts):N0}";
     }
 
     private void MainWindow_KeyDown(object? sender, KeyEventArgs e)
@@ -865,7 +869,7 @@ public partial class MainWindow : Window
         Topmost = _settings.Current.TopMost;
         if (!string.IsNullOrWhiteSpace(_settings.Current.FontFamily))
         {
-            try { FontFamily = new FontFamily(_settings.Current.FontFamily); } catch { }
+            try { var ff = _settings.Current.FontFamily; FontFamily = ff.Equals("Gotham", StringComparison.OrdinalIgnoreCase) ? new FontFamily("avares://RhinoSniff.Avalonia/Assets/Fonts#Gotham") : new FontFamily(ff); } catch { }
         }
         SyncLabelsToRows();
         RefreshStats();

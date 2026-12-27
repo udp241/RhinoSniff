@@ -110,7 +110,7 @@
             </Button>
             <StackPanel x:Name="ToolsSubMenu" IsVisible="False">
               <Button Classes="nav sub" Content="Geo IP Lookup" Click="NavToolSub_Click" Tag="geo" />
-              <Button Classes="nav sub" Content="Nmap Scanner" Click="NavToolSub_Click" Tag="scan" />
+              <Button Classes="nav sub" Content="Port Scanner" Click="NavToolSub_Click" Tag="scan" />
               <Button Classes="nav sub" Content="Ping" Click="NavToolSub_Click" Tag="ping" />
               <Button Classes="nav sub" Content="Traceroute" Click="NavToolSub_Click" Tag="trace" />
               <Button Classes="nav sub" Content="Packet Tester" Click="NavToolSub_Click" Tag="pkt" />
@@ -140,9 +140,7 @@
           </StackPanel>
         </ScrollViewer>
 
-        <Border x:Name="FooterPanel" Grid.Row="4" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0" Padding="10,8">
-          <TextBlock Text="discord.gg/icmp  •  t.me/ncahq" FontSize="9.5" Foreground="{DynamicResource TextFaint}" HorizontalAlignment="Center" />
-        </Border>
+        <Border x:Name="FooterPanel" Grid.Row="4" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0" Padding="10,7"><StackPanel Spacing="3"><StackPanel Orientation="Horizontal" Spacing="6"><Ellipse x:Name="SidebarAdapterDot" Width="6" Height="6" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" /><TextBlock x:Name="SidebarAdapterText" Text="No adapter" FontSize="9.5" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis" MaxWidth="156" /></StackPanel><TextBlock Text="discord.gg/icmp · t.me/ncahq" FontSize="9" Foreground="{DynamicResource TextFaint}" HorizontalAlignment="Center" /></StackPanel></Border>
       </Grid>
     </Border>
 
@@ -262,7 +260,7 @@
             </ContextMenu>
           </DataGrid.ContextMenu>
           <DataGrid.Columns>
-            <DataGridTemplateColumn Width="32" CanUserSort="False">
+            <DataGridTemplateColumn Width="28" CanUserSort="False">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate>
                   <Image Width="18" Height="13" Stretch="Uniform" HorizontalAlignment="Center"
@@ -271,14 +269,14 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTextColumn Header="IP Address" Binding="{Binding IpAddress}" Width="136" />
-            <DataGridTextColumn Header="Ports" Binding="{Binding PortsText}" Width="86" />
-            <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="112" />
-            <DataGridTextColumn Header="Location" Binding="{Binding City}" Width="110" />
-            <DataGridTextColumn Header="Region" Binding="{Binding Region}" Width="98" />
-            <DataGridTextColumn Header="ISP" Binding="{Binding Isp}" Width="*" MinWidth="130" />
+            <DataGridTextColumn Header="IP Address" Binding="{Binding IpAddress}" Width="116" />
+            <DataGridTextColumn Header="Ports" Binding="{Binding PortsText}" Width="64" />
+            <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="88" />
+            <DataGridTextColumn Header="Location" Binding="{Binding City}" Width="84" />
+            <DataGridTextColumn Header="Region" Binding="{Binding Region}" Width="72" />
+            <DataGridTextColumn Header="ISP" Binding="{Binding Isp}" Width="*" MinWidth="92" />
 
-            <DataGridTemplateColumn Header="Proto" Width="62" SortMemberPath="Protocol">
+            <DataGridTemplateColumn Header="Proto" Width="54" SortMemberPath="Protocol">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate>
                   <Border CornerRadius="4" Padding="5,1" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -290,7 +288,7 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn Header="Packets" Width="78" SortMemberPath="Packets">
+            <DataGridTemplateColumn Header="Packets" Width="58" SortMemberPath="Packets">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate>
                   <StackPanel VerticalAlignment="Center" Spacing="2" Margin="4,0">
@@ -302,7 +300,7 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn Header="Data In" Width="76" SortMemberPath="BytesIn">
+            <DataGridTemplateColumn Header="Data In" Width="62" SortMemberPath="BytesIn">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate>
                   <TextBlock Text="{Binding DataInText}" FontSize="11" VerticalAlignment="Center" Margin="6,0"
@@ -311,7 +309,7 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn Header="Data Out" Width="76" SortMemberPath="BytesOut">
+            <DataGridTemplateColumn Header="Data Out" Width="66" SortMemberPath="BytesOut">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate>
                   <TextBlock Text="{Binding DataOutText}" FontSize="11" VerticalAlignment="Center" Margin="6,0"
@@ -320,10 +318,10 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTextColumn Header="Last" Binding="{Binding LastSeenText}" Width="52" />
-            <DataGridTextColumn Header="Packet Type" Binding="{Binding PacketType}" Width="96" />
+            <DataGridTextColumn Header="Last" Binding="{Binding LastSeenText}" Width="44" />
+            <DataGridTextColumn Header="Packet Type" Binding="{Binding PacketType}" Width="78" />
 
-            <DataGridTemplateColumn Header="Label" Width="88" SortMemberPath="Label">
+            <DataGridTemplateColumn Header="Label" Width="72" SortMemberPath="Label">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate>
                   <TextBlock Text="{Binding Label}" FontSize="10.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0"
@@ -347,7 +345,7 @@
           <Ellipse x:Name="FooterDot" Width="6" Height="6" Fill="#22C55E" VerticalAlignment="Center" />
           <TextBlock x:Name="StatusBarText" Text="Ready" FontSize="10.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
         </StackPanel>
-        <TextBlock x:Name="PlatformVerText" Grid.Column="1" Text="v3.0.3.0" FontSize="10" Foreground="{DynamicResource TextFaint}" VerticalAlignment="Center" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center"><TextBlock x:Name="CapturedPacketsText" Text="Captured Packets: 0" FontSize="10" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" /><TextBlock x:Name="PlatformVerText" Text="v3.0.3.0" FontSize="10" Foreground="{DynamicResource TextFaint}" VerticalAlignment="Center" /></StackPanel>
       </Grid>
     </Border>
   </Grid>

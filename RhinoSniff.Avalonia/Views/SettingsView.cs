@@ -28,7 +28,7 @@ public sealed class SettingsView : UserControl
     private readonly GeoIpService _geo;
     private readonly Action _onChanged;
     private readonly Func<AdapterInfo?>? _getAdapter;
-    private string _tab = "appearance";
+    private string _tab = "network";
 
     public SettingsView(SettingsService settings, GeoIpService geo, Action onChanged, Func<AdapterInfo?>? getAdapter = null)
     {
@@ -39,6 +39,8 @@ public sealed class SettingsView : UserControl
         Margin = new Thickness(18, 16);
         Rebuild();
     }
+
+    public void Refresh() => Rebuild();
 
     public void SelectTab(string tab)
     {
@@ -84,16 +86,7 @@ public sealed class SettingsView : UserControl
     {
         var panel = new StackPanel { Spacing = 10, MaxWidth = 680, HorizontalAlignment = HorizontalAlignment.Left };
         var adapter = _getAdapter?.Invoke();
-        var statusText = adapter == null ? "No adapter selected" : $"{adapter.Name} ({(adapter.IsUp ? "UP" : "DOWN")}) — {adapter.IpAddress}";
-        panel.Children.Add(UiFactory.Card(new StackPanel
-        {
-            Spacing = 4,
-            Children =
-            {
-                UiFactory.FieldLabel("Active Adapter"),
-                new TextBlock { Text = statusText, FontSize = 13, FontWeight = FontWeight.SemiBold, Foreground = UiFactory.Res("TextPrimary", "#FFFFFF") }
-            }
-        }, new Thickness(14)));
+        var up = adapter?.IsUp == true; var upCol = up ? Color.Parse("#22C55E") : Color.Parse("#DC2626"); var badge = new Border { CornerRadius = new CornerRadius(10), Padding = new Thickness(7, 2), Background = new SolidColorBrush(Color.FromArgb(36, upCol.R, upCol.G, upCol.B)), Child = new TextBlock { Text = adapter == null ? "NONE" : (up ? "● UP" : "● DOWN"), FontSize = 9.5, FontWeight = FontWeight.Bold, Foreground = new SolidColorBrush(upCol) } }; var aRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }; var aMeta = new StackPanel { Spacing = 4 }; aMeta.Children.Add(new TextBlock { Text = adapter == null ? "No adapter selected" : adapter.Name, FontSize = 13.5, FontWeight = FontWeight.SemiBold, Foreground = UiFactory.Res("TextPrimary", "#FFFFFF") }); var sMeta = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 }; sMeta.Children.Add(badge); if (!string.IsNullOrWhiteSpace(adapter?.Description) && adapter.Description != adapter.Name) sMeta.Children.Add(new TextBlock { Text = adapter.Description, FontSize = 11, Foreground = UiFactory.Res("TextMuted", "#9CA3AF"), VerticalAlignment = VerticalAlignment.Center }); aMeta.Children.Add(sMeta); aRow.Children.Add(aMeta); if (!string.IsNullOrWhiteSpace(adapter?.IpAddress)) { var ipChip = new Border { Background = UiFactory.Res("InputBg", "#1A1A28"), BorderBrush = UiFactory.Res("CardBorder", "#2A2A35"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5), Padding = new Thickness(9, 4), VerticalAlignment = VerticalAlignment.Center, Child = new TextBlock { Text = adapter.IpAddress, FontSize = 11, FontWeight = FontWeight.SemiBold, Foreground = UiFactory.Res("TextSecondary", "#D1D5DB") } }; Grid.SetColumn(ipChip, 1); aRow.Children.Add(ipChip); } panel.Children.Add(UiFactory.Card(aRow, new Thickness(14)));
 
         var autoDetect = Toggle("Auto-detect new network interfaces", _settings.Current.AutoDetectInterfaces, v => _settings.Current.AutoDetectInterfaces = v);
         var showInactive = Toggle("Show inactive interfaces in selector", !_settings.Current.HideInterfaces, v => _settings.Current.HideInterfaces = !v);

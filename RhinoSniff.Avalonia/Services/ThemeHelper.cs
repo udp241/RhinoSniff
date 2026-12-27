@@ -21,7 +21,34 @@ public static class ThemeHelper
 
         var accent = Parse(accentHex, "#00BFA5");
         var accentDark = Color.FromArgb(255, (byte)Math.Max(0, accent.R - 30), (byte)Math.Max(0, accent.G - 30), (byte)Math.Max(0, accent.B - 30));
+        var accentLight = Color.FromArgb(255, (byte)Math.Min(255, accent.R + 28), (byte)Math.Min(255, accent.G + 28), (byte)Math.Min(255, accent.B + 28));
         var accentSoft = Color.FromArgb(34, accent.R, accent.G, accent.B);
+
+        res["SystemAccentColor"] = accent;
+        res["SystemAccentColorDark1"] = accentDark;
+        res["SystemAccentColorDark2"] = accentDark;
+        res["SystemAccentColorDark3"] = accentDark;
+        res["SystemAccentColorLight1"] = accentLight;
+        res["SystemAccentColorLight2"] = accentLight;
+        res["SystemAccentColorLight3"] = accentLight;
+
+        Set("CheckBoxCheckBackgroundFillChecked", accent);
+        Set("CheckBoxCheckBackgroundFillCheckedPointerOver", accentLight);
+        Set("CheckBoxCheckBackgroundFillCheckedPressed", accentDark);
+        Set("CheckBoxCheckBackgroundStrokeChecked", accent);
+        Set("CheckBoxCheckBackgroundStrokeCheckedPointerOver", accentLight);
+        Set("CheckBoxCheckBackgroundStrokeCheckedPressed", accentDark);
+        Set("CheckBoxCheckGlyphForegroundChecked", Color.Parse("#081014"));
+        Set("CheckBoxCheckGlyphForegroundCheckedPointerOver", Color.Parse("#081014"));
+        Set("CheckBoxCheckGlyphForegroundCheckedPressed", Color.Parse("#081014"));
+        Set("ToggleSwitchFillOn", accent);
+        Set("ToggleSwitchFillOnPointerOver", accentLight);
+        Set("ToggleSwitchFillOnPressed", accentDark);
+        Set("ToggleSwitchStrokeOn", accent);
+        Set("ToggleSwitchStrokeOnPointerOver", accentLight);
+        Set("SliderTrackValueFill", accent);
+        Set("SliderTrackValueFillPointerOver", accentLight);
+        Set("SliderThumbBackground", accent);
 
         Set("AccentBrush", accent);
         Set("AccentDarkBrush", accentDark);
