@@ -15,7 +15,6 @@ public sealed class ToolsView : UserControl
 {
     private readonly IPlatformToolsProvider _tools;
     private readonly GeoIpService _geo;
-    private readonly ContentControl _body = new();
     private string _tab = "geo";
     private string _prefill = "";
     private CancellationTokenSource? _pingCts;
@@ -61,7 +60,7 @@ public sealed class ToolsView : UserControl
         Grid.SetRow(tabs, 1);
         root.Children.Add(tabs);
 
-        _body.Content = _tab switch
+        Control body = _tab switch
         {
             "ping" => BuildPingTab(),
             "scan" => BuildScanTab(),
@@ -70,8 +69,8 @@ public sealed class ToolsView : UserControl
             "adapters" => BuildAdaptersTab(),
             _ => BuildGeoTab()
         };
-        Grid.SetRow(_body, 2);
-        root.Children.Add(_body);
+        Grid.SetRow(body, 2);
+        root.Children.Add(body);
         Content = root;
     }
 

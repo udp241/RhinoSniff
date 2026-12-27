@@ -11,7 +11,6 @@ public sealed class FiltersView : UserControl
 {
     private readonly SettingsService _settings;
     private readonly Action _onChanged;
-    private readonly ContentControl _body = new();
     private string _tab = "packet";
     private string _search = "";
 
@@ -46,14 +45,14 @@ public sealed class FiltersView : UserControl
         Grid.SetRow(tabs, 1);
         root.Children.Add(tabs);
 
-        _body.Content = _tab switch
+        Control body = _tab switch
         {
             "isp" => BuildIspTab(),
             "device" => BuildDeviceTab(),
             _ => BuildPacketTab()
         };
-        Grid.SetRow(_body, 2);
-        root.Children.Add(_body);
+        Grid.SetRow(body, 2);
+        root.Children.Add(body);
 
         Content = root;
     }
