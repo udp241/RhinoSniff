@@ -106,6 +106,8 @@ public partial class MainWindow : Window
         {
             Opened += async (_, _) => await ToggleCaptureAsync();
         }
+
+        ApplyDisplaySettings();
     }
 
     private void LoadAdapters()
@@ -202,10 +204,11 @@ public partial class MainWindow : Window
     {
         var remoteIp = pkt.IsOutbound ? pkt.DestIp : pkt.SourceIp;
         var remotePort = pkt.IsOutbound ? pkt.DestPort : pkt.SourcePort;
-        var localIp = pkt.IsOutbound ? pkt.SourceIp : pkt.DestIp;
 
-        if (_settings.Current.DeviceFilterIps.Count > 0 &&
-            !_settings.Current.DeviceFilterIps.Contains(localIp.ToString(), StringComparer.OrdinalIgnoreCase))
+        var deviceIps = _settings.Current.DeviceFilterIps;
+        if (deviceIps.Count > 0 &&
+            !deviceIps.Contains(pkt.SourceIp.ToString(), StringComparer.OrdinalIgnoreCase) &&
+            !deviceIps.Contains(pkt.DestIp.ToString(), StringComparer.OrdinalIgnoreCase))
             return;
 
         var (matched, action, label) = PacketMatcher.Evaluate(pkt, _settings.Current);
@@ -578,6 +581,10 @@ public partial class MainWindow : Window
         {
             _settings.Current.Labels.Add(new LabelEntry { Ip = row.IpAddress, Text = row.Label });
             _storage.AddOrUpdate(row.IpAddress, row.Label);
+        }
+        else if (_storage.GetAll().Any(e => e.Ip.Equals(row.IpAddress, StringComparison.OrdinalIgnoreCase)))
+        {
+            _storage.AddOrUpdate(row.IpAddress, "");
         }
         _settings.Save();
         StatusBarText.Text = $"Updated label for {row.IpAddress}";
