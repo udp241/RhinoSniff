@@ -12,7 +12,7 @@ public sealed class FaqView : UserControl
     {
         Margin = new Thickness(18, 16);
         var panel = new StackPanel { Spacing = 10, MaxWidth = 780, HorizontalAlignment = HorizontalAlignment.Left };
-        panel.Children.Add(UiFactory.PageHeader("FAQ", $"RhinoSniff v3.0.3.0 — running on {platformName} (.NET 8 + Avalonia)."));
+        panel.Children.Add(UiFactory.PageHeader("FAQ", $"RhinoSniff v3.0.4.0 - running on {platformName} (.NET 8 + Avalonia)."));
 
         (string q, string a)[] items =
         {
@@ -41,8 +41,8 @@ public sealed class FaqView : UserControl
         }
 
         var links = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 6, 0, 0) };
-        links.Children.Add(LinkBtn("Discord — discord.gg/icmp", "https://discord.gg/icmp"));
-        links.Children.Add(LinkBtn("Telegram — t.me/ncahq", "https://t.me/ncahq"));
+        links.Children.Add(LinkBtn("Discord - discord.gg/icmp", "https://discord.gg/icmp"));
+        links.Children.Add(LinkBtn("Telegram - t.me/ncahq", "https://t.me/ncahq"));
         panel.Children.Add(links);
 
         Content = new ScrollViewer { Content = panel };

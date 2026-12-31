@@ -37,7 +37,7 @@ public static class DohHttp
                     return ip;
             }
         }
-        catch { }
+        catch (Exception ex) { Console.Error.WriteLine($"[RhinoSniff] DoH resolve failed: {ex.Message}"); }
         return null;
     }
 
@@ -62,7 +62,7 @@ public static class DohHttp
                         var usable = addrs.Where(a => !a.Equals(IPAddress.Any) && !a.Equals(IPAddress.IPv6Any) && !IPAddress.IsLoopback(a)).ToArray();
                         ip = usable.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork) ?? usable.FirstOrDefault();
                     }
-                    catch { }
+                    catch (Exception ex) { Console.Error.WriteLine($"[RhinoSniff] DoH request failed: {ex.Message}"); }
                 }
                 if (ip == null)
                     throw new SocketException((int)SocketError.HostNotFound);
@@ -86,7 +86,7 @@ public static class DohHttp
         {
             Timeout = timeout ?? TimeSpan.FromSeconds(12)
         };
-        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("RhinoSniff", "3.0.3"));
+        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("RhinoSniff", "3.0.4"));
         return client;
     }
 }

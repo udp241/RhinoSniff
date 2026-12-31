@@ -77,7 +77,7 @@ public partial class MainWindow : Window
                 };
             }
         };
-        PlatformVerText.Text = $"{_platform.PlatformName}  •  v3.0.3.0";
+        PlatformVerText.Text = $"{_platform.PlatformName}  •  v3.0.4.0";
 
         _filtersView = new FiltersView(_settings, () => { _dirty = true; ApplyDisplaySettings(); RefreshStats(); });
         _arpView = new ArpView(_platform.Arp, () => _selectedAdapter);
@@ -267,7 +267,7 @@ public partial class MainWindow : Window
             StateDot.Fill = SolidColorBrush.Parse("#22C55E");
             StatePill.Background = new SolidColorBrush(Color.FromArgb(36, 0x22, 0xC5, 0x5E));
             FooterDot.Fill = SolidColorBrush.Parse("#22C55E");
-            Title = $"RhinoSniff v3.0.3.0 — Capturing ({_selectedAdapter?.Name})";
+            Title = $"RhinoSniff v3.0.4.0 - Capturing ({_selectedAdapter?.Name})";
         }
         else
         {
@@ -282,7 +282,7 @@ public partial class MainWindow : Window
             StateText.Foreground = SolidColorBrush.Parse("#9CA3AF");
             StateDot.Fill = SolidColorBrush.Parse("#9CA3AF");
             StatePill.Background = new SolidColorBrush(Color.FromArgb(32, 0x9C, 0xA3, 0xAF));
-            Title = "RhinoSniff v3.0.3.0";
+            Title = "RhinoSniff v3.0.4.0";
         }
     }
 
@@ -903,7 +903,7 @@ public partial class MainWindow : Window
 
         var hdr = new TextBlock
         {
-            Text = $"{row.IpAddress}  —  {row.Protocol}  •  {row.Packets} pkts  •  In {row.DataInText} / Out {row.DataOutText}  •  {records.Count} sampled",
+            Text = $"{row.IpAddress}  -  {row.Protocol}  •  {row.Packets} pkts  •  In {row.DataInText} / Out {row.DataOutText}  •  {records.Count} sampled",
             FontWeight = FontWeight.SemiBold,
             Margin = new Thickness(0, 0, 0, 10)
         };
@@ -914,7 +914,7 @@ public partial class MainWindow : Window
 
         var dlg = new Window
         {
-            Title = $"Flow Inspector — {row.IpAddress}",
+            Title = $"Flow Inspector - {row.IpAddress}",
             Width = 920,
             Height = 480,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
@@ -933,7 +933,7 @@ public partial class MainWindow : Window
         closeBtn.Classes.Add("rs-primary");
         var dlg = new Window
         {
-            Title = $"Locate — {row.IpAddress}",
+            Title = $"Locate - {row.IpAddress}",
             Width = 440,
             Height = 320,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,

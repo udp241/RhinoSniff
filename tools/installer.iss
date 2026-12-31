@@ -1,5 +1,5 @@
 #define MyAppName      "RhinoSniff"
-#define MyAppVersion   "3.0.3"
+#define MyAppVersion   "3.0.4"
 #define MyAppPublisher "Rhino"
 #define MyAppURL       "https://github.com/udp241/RhinoSniff"
 #define MyAppExeName   "RhinoSniff.Avalonia.exe"

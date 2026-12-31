@@ -4,7 +4,7 @@ title RhinoSniff Build + Installer
 cd /d "%~dp0.."
 
 echo ========================================
-echo  RhinoSniff v3.0.3 - Build + Installer
+echo  RhinoSniff v3.0.4 - Build + Installer
 echo ========================================
 echo.
 
@@ -66,7 +66,7 @@ if not "%RC%"=="0" (
 echo.
 echo ========================================
 echo  SUCCESS!
-echo  Installer: installer_output\RhinoSniff_Setup_v3.0.3.exe
+echo  Installer: installer_output\RhinoSniff_Setup_v3.0.4.exe
 echo ========================================
 echo.
 if not "%~1"=="--nopause" pause
