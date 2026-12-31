@@ -61,7 +61,7 @@ public class IpStorageService
                 if (list != null) return list;
             }
         }
-        catch { }
+        catch (Exception ex) { Console.Error.WriteLine($"[RhinoSniff] IP storage load failed: {ex.Message}"); }
         return new List<IpStorageEntry>();
     }
 
@@ -71,6 +71,6 @@ public class IpStorageService
         {
             File.WriteAllText(AppPaths.IpStorageFile, JsonConvert.SerializeObject(_entries, Formatting.Indented));
         }
-        catch { }
+        catch (Exception ex) { Console.Error.WriteLine($"[RhinoSniff] IP storage save failed: {ex.Message}"); }
     }
 }

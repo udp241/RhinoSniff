@@ -100,7 +100,7 @@ public class GeoIpService : IDisposable
                     var usable = addrs.Where(a => !a.Equals(IPAddress.Any) && !a.Equals(IPAddress.IPv6Any) && !IPAddress.IsLoopback(a)).ToArray();
                     ip = usable.FirstOrDefault(a => a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork) ?? usable.FirstOrDefault();
                 }
-                catch { }
+                catch (Exception ex) { Console.Error.WriteLine($"[RhinoSniff] GeoIP lookup error (1): {ex.Message}"); }
             }
             if (ip == null) return null;
         }
@@ -136,7 +136,7 @@ public class GeoIpService : IDisposable
     public void ClearCache()
     {
         _cache.Clear();
-        try { if (File.Exists(AppPaths.GeoCacheFile)) File.Delete(AppPaths.GeoCacheFile); } catch { }
+        try { if (File.Exists(AppPaths.GeoCacheFile)) File.Delete(AppPaths.GeoCacheFile); } catch (Exception ex) { Console.Error.WriteLine($"[RhinoSniff] GeoIP lookup error (2): {ex.Message}"); }
     }
 
     private async Task ProcessBatchAsync()
@@ -210,7 +210,7 @@ public class GeoIpService : IDisposable
                     _cache[item.IpAddress] = item;
             }
         }
-        catch { }
+        catch (Exception ex) { Console.Error.WriteLine($"[RhinoSniff] GeoIP lookup error (3): {ex.Message}"); }
     }
 
     private void SaveCache()
@@ -222,7 +222,7 @@ public class GeoIpService : IDisposable
                 var list = _cache.Values.ToList();
                 File.WriteAllText(AppPaths.GeoCacheFile, JsonConvert.SerializeObject(list));
             }
-            catch { }
+            catch (Exception ex) { Console.Error.WriteLine($"[RhinoSniff] GeoIP lookup error (4): {ex.Message}"); }
         }
     }
 

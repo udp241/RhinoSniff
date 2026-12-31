@@ -1,4 +1,3 @@
-# --- build outputs ---------------------------------------------------
 bin/
 obj/
 publish/
@@ -16,8 +15,8 @@ setup_output/
 *.exe
 !tools/build_installer.bat
 
-# WinDivert binaries (download from reqrypt.org and drop at repo root —
-# see README — but don't commit them)
+# WinDivert binaries (download from reqrypt.org and drop at repo root,
+# see README, but don't commit them)
 WinDivert.dll
 WinDivert64.sys
 
@@ -25,7 +24,6 @@ WinDivert64.sys
 dotnet6-desktop.exe
 npcap*.exe
 
-# --- Visual Studio ---------------------------------------------------
 .vs/
 *.suo
 *.user
@@ -130,7 +128,6 @@ nCrunchTemp_*
 *.nuget.props
 *.nuget.targets
 
-# --- editor / OS -----------------------------------------------------
 .vscode/
 .idea/
 *.swp
@@ -140,6 +137,5 @@ nCrunchTemp_*
 Thumbs.db
 desktop.ini
 
-# --- misc ------------------------------------------------------------
 *.bak
 *.orig

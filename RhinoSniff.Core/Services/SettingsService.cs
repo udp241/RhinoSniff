@@ -24,7 +24,7 @@ public class SettingsService
                 if (loaded != null) return loaded;
             }
         }
-        catch { }
+        catch (Exception ex) { Console.Error.WriteLine($"[RhinoSniff] Settings load failed: {ex.Message}"); }
         return new AppSettings();
     }
 
@@ -37,7 +37,7 @@ public class SettingsService
                 var json = JsonConvert.SerializeObject(Current, Formatting.Indented);
                 File.WriteAllText(AppPaths.SettingsFile, json);
             }
-            catch { }
+            catch (Exception ex) { Console.Error.WriteLine($"[RhinoSniff] Settings save failed: {ex.Message}"); }
         }
     }
 }
